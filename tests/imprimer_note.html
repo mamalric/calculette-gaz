@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Note de calcul d'essai</title>
+<!-- Contrôle de la note imprimée : ouvre la calculette dans un cadre, charge un réseau d'essai par
+     window.B27, produit la note et la met à la place de cette page, que l'on imprime ensuite.
+     Servie par le serveur local (start.bat, port 8772), puis imprimée sans tête par Edge :
+       msedge --headless=new --no-pdf-header-footer --virtual-time-budget=15000
+              --print-to-pdf=<fichier.pdf> "http://localhost:8772/tests/imprimer_note.html?cas=exemple"
+     cas : exemple (figures A.19 et A.20 du DTU), chaufferie (300 mbar, détendeur, capacité tampon)
+     ou erp (établissement recevant du public sur trois niveaux, effet de la hauteur). -->
+</head>
+<body>
+<iframe id="cadre" src="../index.html" style="width:1400px;height:900px;border:0"></iframe>
+<script>
+  const CAS = {
+    erp: {
+      projet: "Essai : restaurant recevant du public", parametres: { cas: "erp", etages: [{ nom: "Sous-sol", altitude: -3 }, { nom: "RDC", altitude: 0 }, { nom: "R+1", altitude: 3.5 }] },
+      noeuds: [{ id: "C", nom: "Compteur", type: "source", etage: 1 }, { id: "N", type: "noeud", etage: 1 },
+        { id: "K", nom: "Chaudière", type: "appareil", categorie: "fabricant", debit: 120, etage: 0 },
+        { id: "F", nom: "Fourneau", type: "appareil", categorie: "fabricant", debit: 45, etage: 2 },
+        { id: "S", nom: "Sauteuse", type: "appareil", categorie: "fabricant", debit: 20, etage: 2, simultane: false }],
+      troncons: [{ de: "C", vers: "N", longueur: 12 }, { de: "N", vers: "K", longueur: 8 }, { de: "N", vers: "F", longueur: 14 }, { de: "N", vers: "S", longueur: 17 }]
+    },
+    chaufferie: {
+      projet: "Essai : chaufferie à 300 mbar", parametres: { cas: "chaufferie_300", etages: [{ nom: "Sous-sol" }] },
+      noeuds: [{ id: "P", nom: "Poste", type: "source", qnPoste: 60 }, { id: "R", nom: "Détendeur", type: "detente", pression: 21, dpAdm: 1 },
+        { id: "N", type: "noeud" }, { id: "K1", nom: "Chaudière 1", type: "appareil", categorie: "fabricant", debit: 300 },
+        { id: "K2", nom: "Chaudière 2", type: "appareil", categorie: "fabricant", debit: 300, simultane: false }],
+      troncons: [{ de: "P", vers: "R", longueur: 60 }, { de: "R", vers: "N", longueur: 4 }, { de: "N", vers: "K1", longueur: 2 }, { de: "N", vers: "K2", longueur: 3 }]
+    }
+  };
+  const cadre = document.getElementById("cadre");
+  cadre.addEventListener("load", async () => {
+    const w = cadre.contentWindow;
+    const cas = new URLSearchParams(location.search).get("cas") || "exemple";
+    const reseau = CAS[cas] || w.B27.exemple();
+    const ch = await w.B27.charger(reseau);
+    if (!ch.ok) { document.body.textContent = "Réseau refusé : " + ch.erreurs.join(" "); return; }
+    const n = w.B27.note({ sortie: "html", affaire: { projet: reseau.projet, lieu: "Dijon", phase: "PRO", numero: "01", reference: "ESSAI", etabli: "Essai", verifie: "Essai", moa: "Maître d'ouvrage d'essai", moaAdresse: "1 rue de l'Essai\n21000 DIJON", archi: "Architecte d'essai", archiAdresse: "2 rue de l'Essai\n21000 DIJON" } });
+    document.open(); document.write(n.html); document.close();
+  });
+</script>
+</body>
+</html>

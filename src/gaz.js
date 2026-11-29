@@ -55,7 +55,7 @@
     coloration: () => colorer(),
     aide: $("aideMode"),
     message,
-    lettreSource: "C", lettreDetente: "D", altitudes: false,
+    lettreSource: "C", lettreDetente: "D", altitudes: true,
     pictogramme: n => APPAREILS_GAZ_SVG.trace(n.categorie),
     nouveauGroupe: n => { Object.assign(n, defautAppareil()); setTimeout(() => ouvrirBibli(n), 0); },
     nouveauDetendeur: n => { if (!n.nom) n.nom = "Détendeur"; if (n.pression == null) n.pression = D.GAZ[reseau.parametres.gaz] ? gaz().pOrigine : 21; if (n.dpAdm == null) n.dpAdm = 1; },
@@ -391,6 +391,7 @@
   $("pCas").innerHTML = D.CAS.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join("");
   $("pGaz").innerHTML = Object.entries(D.GAZ).map(([id, g]) => `<option value="${id}">${esc(g.nom)}</option>`).join("");
   $("pMateriau").innerHTML = Object.entries(D.MATERIAUX).map(([id, m]) => `<option value="${id}">${esc(m.nom)}</option>`).join("");
+  $("pBatiment").innerHTML = Object.entries(D.BATIMENTS).map(([id, b]) => `<option value="${id}">${esc(b.nom)}</option>`).join("");
   function parametres() {
     const p = reseau.parametres;
     $("pCas").value = p.cas || "";
@@ -433,14 +434,24 @@
   });
   $("pRaccordable").addEventListener("change", e => { reseau.parametres.propaneRaccordable = e.target.checked; recalculer(); });
 
+  // Un niveau sans altitude est placé 3 m au-dessus du niveau inférieur (règle du moteur), affichée et modifiable.
+  function completerAltitudes() {
+    const et = reseau.parametres.etages, niv = D.altitudesNiveaux(et);
+    et.forEach((e, i) => { if (!niv.saisie[i]) e.altitude = niv.alt[i]; });
+  }
   function niveaux() {
+    completerAltitudes();
     const et = reseau.parametres.etages;
-    $("listeEtages").innerHTML = et.map((e, i) => `<tr><td><input type="text" data-e="${i}" value="${esc(e.nom)}" aria-label="Nom du niveau"></td></tr>`).reverse().join("");
-    $("listeEtages").querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => { et[Number(inp.dataset.e)].nom = inp.value; recalculer(); }));
+    $("listeEtages").innerHTML = et.map((e, i) => `<tr><td><input type="text" data-e="${i}" value="${esc(e.nom)}" aria-label="Nom du niveau"></td><td><input type="number" step="0.1" data-a="${i}" value="${esc(String(e.altitude))}" aria-label="Altitude du niveau, en m"></td></tr>`).reverse().join("");
+    $("listeEtages").querySelectorAll("input[data-e]").forEach(inp => inp.addEventListener("input", () => { et[Number(inp.dataset.e)].nom = inp.value; recalculer(); }));
+    $("listeEtages").querySelectorAll("input[data-a]").forEach(inp => inp.addEventListener("input", () => {
+      if (inp.value === "" || !isFinite(Number(inp.value))) return;
+      et[Number(inp.dataset.a)].altitude = Number(inp.value); recalculer(); panneau();
+    }));
   }
   $("bAjoutEtage").addEventListener("click", () => {
     const et = reseau.parametres.etages;
-    et.push({ nom: "R+" + et.length, altitude: et.length * 3 });
+    et.push({ nom: "R+" + et.length, altitude: Math.round(((Number(et[et.length - 1].altitude) || 0) + D.H_NIVEAU) * 10) / 10 });
     niveaux(); recalculer(); syn.cadrer();
   });
   $("bRetireEtage").addEventListener("click", () => {
@@ -469,6 +480,7 @@
   function remplacer(r) {
     reseau = r;
     if (!reseau.parametres.etages || !reseau.parametres.etages.length) reseau.parametres.etages = [{ nom: "RDC", altitude: 0 }];
+    completerAltitudes();
     if (reseau.noeuds.some(n => n.x == null || n.y == null)) syn.disposer(); else syn.normaliser();
     syn.sel = null;
     const s = reseau.noeuds.find(n => n.type === "source"); if (s) syn.sel = { type: "noeud", id: s.id };
@@ -532,7 +544,8 @@
     const crit = r.critique, zc = crit && r.zones[(r.troncons[crit.etapes[crit.etapes.length - 1].troncon] || {}).zone];
     const pire = pireAppareil();
     const c = D.CAS_ID[p.cas];
-    const horsDomaine = p.batiment === "autre" || p.usage === "tertiaire";
+    const horsDomaine = !!r.horsDomaine, bat = p.batiment;
+    const habitation = !!(D.BATIMENTS[bat] && D.BATIMENTS[bat].habitation), arrete2018 = habitation || bat === "erp_petit";
     const gpl = !!G.gpl, naturel = !G.gpl && !G.air;
     const qTexte = s => s.q_kgh != null ? `${fmt(s.q_kgh, 2)} kg/h` : `${fmt(s.q_m3h, 2)} m³(n)/h`;
     const appareils = reseau.noeuds.filter(x => x.type === "appareil" && r.noeuds[x.id]);
@@ -554,12 +567,21 @@
 
     n.titre1("Hypothèses et méthode");
     n.titre2("Textes de référence");
-    n.puces([
+    const textes = [
       "NF DTU 61.1 P7 (décembre 2008), annexe A : dimensionnement des canalisations des logements (§ A.4) et des chaufferies et mini-chaufferies (§ A.5), calcul des pertes de charge (§ A.6).",
-      "NF DTU 61.1 P1 (août 2006) : pouvoir calorifique supérieur des gaz (§ 3.2) et gammes de pression (§ 3.72).",
-      "Arrêté du 23 février 2018 modifié, relatif aux règles techniques et de sécurité applicables aux installations de gaz combustible des bâtiments d'habitation individuelle ou collective : pressions de desserte et emploi du polyéthylène (art. 10.1)."
-    ]);
-    if (horsDomaine) n.encadre("le bâtiment sort du domaine du NF DTU 61.1, qui vise les bâtiments d'habitation et leurs dépendances (P7, § 1 et § A.1), et de l'arrêté du 23 février 2018, qui vise les bâtiments d'habitation. La méthode du § A.6 est appliquée par extension ; les textes propres à ce bâtiment restent à appliquer.", "Domaine", "info");
+      "NF DTU 61.1 P1 (août 2006) : pouvoir calorifique supérieur et densité des gaz (§ 3.2), gammes de pression (§ 3.72).",
+      "NF EN 1775 (octobre 2007) : exigences générales de dimensionnement de la tuyauterie de gaz des bâtiments (§ 4.5), dont l'effet de la hauteur sur la pression (§ 4.5.4)."
+    ];
+    if (arrete2018) textes.push("Arrêté du 23 février 2018 modifié, relatif aux règles techniques et de sécurité applicables aux installations de gaz combustible des bâtiments d'habitation individuelle ou collective : pressions de desserte et emploi du polyéthylène (art. 10.1).");
+    if (bat === "erp_petit") textes.push("Règlement de sécurité contre les risques d'incendie et de panique dans les ERP (arrêté du 25 juin 1980 modifié), articles PE 2 § 3 et PE 10 B dans leur rédaction de l'arrêté du 1er décembre 2025 : petits établissements de 5e catégorie assimilés à des logements, 2,16 bar au plus à l'intérieur.");
+    if (bat === "erp") {
+      textes.push("Règlement de sécurité contre les risques d'incendie et de panique dans les ERP (arrêté du 25 juin 1980 modifié), chapitre GZ dans sa rédaction de l'arrêté du 23 février 2025 : pression de desserte à l'intérieur des bâtiments (GZ 5 § 4), guides approuvés (GZ 3).");
+      textes.push("Guide CNPG IG ERP, installations de gaz dans les ERP, édition 1 (janvier 2026), guide approuvé au titre de l'article GZ 3 : coupure automatique au-delà de 400 mbar (GZ 5.4.2), polyéthylène (GZ 7.1.3.1), cuivre (GZ 7.1.3.4), diamètres admis à l'intérieur des ERP (GZ 7.2.1).");
+    }
+    n.puces(textes);
+    if (bat === "erp") n.encadre("établissement recevant du public, hors du domaine du NF DTU 61.1, qui vise les bâtiments d'habitation et leurs dépendances (P7, § 1). Le règlement ERP et le guide CNPG IG ERP ne donnent pas de méthode de dimensionnement : la méthode de l'annexe A, prise en application de la NF EN 1775, est appliquée par extension. Les contrôles du règlement et du guide repris par l'outil sont listés en points d'attention ; les autres dispositions du guide restent à appliquer.", "Domaine", "info");
+    else if (bat === "erp_petit") n.encadre("petit établissement de 5e catégorie (PE 2 § 3), dont l'installation suit l'arrêté du 23 février 2018, l'établissement étant assimilé à un logement (PE 10 B § 1 a). Le NF DTU 61.1 visant les bâtiments d'habitation, sa méthode est appliquée à ce titre, par extension.", "Domaine", "info");
+    else if (horsDomaine) n.encadre("le bâtiment sort du domaine du NF DTU 61.1, qui vise les bâtiments d'habitation et leurs dépendances (P7, § 1), et de l'arrêté du 23 février 2018. La méthode de l'annexe A, prise en application de la NF EN 1775, est appliquée par extension ; les textes propres à ce bâtiment restent à appliquer.", "Domaine", "info");
     n.titre2("Données d'entrée");
     const lignesD = [];
     if (c) lignesD.push(["Cas d'installation", c.nom, `NF DTU 61.1 P7, ${c.ref}`]);
@@ -572,7 +594,7 @@
       ["Pertes de charge singulières", p.singulieres === "tableau" ? "longueurs équivalentes par accessoire" : p.singulieres === "gpl1m" ? "1 m par coude ou robinet" : `forfait de ${fmt(Number(p.forfait == null ? 20 : p.forfait), 0)} %`, p.singulieres === "tableau" ? "tableau A.20" : p.singulieres === "gpl1m" ? "§ A.4.1.2" : "§ A.6.2"],
       ["Matériau par défaut", D.MATERIAUX[p.materiau].nom, "choix du projet, tableau A.2"],
       ["Usage", { logement: "Logement", chaufferie: "Chaufferie ou mini-chaufferie", tertiaire: "Tertiaire" }[p.usage] || p.usage, "programme"],
-      ["Bâtiment", { individuel: "Habitation individuelle", collectif: "Habitation collective", autre: "Non résidentiel" }[p.batiment] || p.batiment, "programme"]);
+      ["Bâtiment", (D.BATIMENTS[p.batiment] || {}).nom || p.batiment, "programme"]);
     n.tableau(["Donnée", "Valeur", "Origine"], lignesD, { largeurs: [34, 30, 36] });
     if (zones.length > 1) n.tableau(["Origine de la zone", "Type", "Pression (mbar)", "Perte admise (mbar)", "Régime"],
       zones.map(z => { const nd = reseau.noeuds.find(x => x.id === z.id); return [z.nom, nd && nd.type === "detente" ? "poste de détente" : "point d'alimentation", fmt(z.p0, 0), fmt(z.dpAdm, 2), z.regime === "BP" ? "basse pression" : "moyenne pression"]; }),
@@ -636,7 +658,7 @@
     }
 
     n.titre2("Pressions à l'entrée des appareils");
-    const lignesP = [];
+    const lignesP = [], avecH = reseau.noeuds.some(x => r.noeuds[x.id] && r.noeuds[x.id].hauteur);
     for (const x of reseau.noeuds) {
       if (x.type !== "appareil" && x.type !== "detente") continue;
       const nd = r.noeuds[x.id], t = reseau.troncons.find(y => y.vers === x.id), rt = t && r.troncons[t.id];
@@ -646,11 +668,13 @@
       if (x.type === "detente") ctl = nd.p > r.zones[x.id].p0 ? `détendeur, aval ${fmt(r.zones[x.id].p0, 0)} mbar` : "**pression d'entrée trop basse**";
       else if (rt.regime === "BP") ctl = nd.p >= g.pMin - 1e-9 ? (nd.perte <= z.dpAdm + 1e-9 ? "dans la plage" : "**perte au-delà de l'admis**") : `**sous ${fmt(g.pMin, 0)} mbar**`;
       else ctl = "moyenne pression : voir la notice de l'appareil";
-      lignesP.push([x.nom || x.id, ...(multiZ ? [z ? z.nom : ""] : []), fmt(nd.p, 2), fmt(nd.perte, 3), z ? fmt(z.dpAdm, 2) : "-", ctl]);
+      const h = nd.hauteur ? (nd.hauteur.dp > 0 ? "+" : "") + fmt(nd.hauteur.dp, 2) : x.type === "appareil" ? "0" : "-";
+      lignesP.push([x.nom || x.id, ...(multiZ ? [z ? z.nom : ""] : []), fmt(nd.p, 2), fmt(nd.perte, 3), z ? fmt(z.dpAdm, 2) : "-", ...(avecH ? [h] : []), ctl]);
     }
-    const kP = multiZ ? 1 : 0;
-    if (lignesP.length) n.tableau([detentes ? "Appareil ou détendeur" : "Appareil", ...(multiZ ? ["Alimenté depuis"] : []), "P entrée (mbar)", "Pertes (mbar)", "Admis (mbar)", "Contrôle"], lignesP,
-      { droite: [1 + kP, 2 + kP, 3 + kP], largeurs: multiZ ? [22, 18, 13, 12, 12, 23] : [28, 15, 14, 14, 29], legende: `Pertes depuis l'origine de la zone ; contrôle de la pression par la plage du tableau A.1 (${fmt(g.pMin, 0)} à ${fmt(g.pMax, 0)} mbar) et de la perte par la perte admise.` });
+    const kP = multiZ ? 1 : 0, largP = [multiZ ? 22 : 28, ...(multiZ ? [18] : []), multiZ ? 13 : 15, multiZ ? 12 : 14, multiZ ? 12 : 14, ...(avecH ? [12] : []), multiZ ? 23 : 29];
+    if (lignesP.length) n.tableau([detentes ? "Appareil ou détendeur" : "Appareil", ...(multiZ ? ["Alimenté depuis"] : []), "P entrée (mbar)", "Pertes (mbar)", "Admis (mbar)", ...(avecH ? ["Hauteur (mbar)"] : []), "Contrôle"], lignesP,
+      { droite: avecH ? [1 + kP, 2 + kP, 3 + kP, 4 + kP] : [1 + kP, 2 + kP, 3 + kP], largeurs: largP.map(v => v * 100 / largP.reduce((s, w) => s + w, 0)),
+        legende: `Pertes depuis l'origine de la zone ; contrôle de la pression par la plage du tableau A.1 (${fmt(g.pMin, 0)} à ${fmt(g.pMax, 0)} mbar) et de la perte par la perte admise.` + (avecH ? " Hauteur : variation de pression due au dénivelé depuis l'origine de la zone, au plus défavorable (NF EN 1775, § 4.5.4), non comptée dans les pertes et contrôlée à part." : "") });
 
     const tp = ss.filter(s => s.tampon);
     if (tp.length) {
@@ -715,10 +739,12 @@
 
   const APROPOS = {
     versions: [
+      { v: "v2", date: "2026-11-30", titre: "Hors habitation et effet de la hauteur",
+        texte: "Bâtiments ERP et petits ERP de 5e catégorie : contrôles du règlement ERP (GZ 5 § 4, PE 10 B) et du guide CNPG IG ERP (coupure automatique au-delà de 400 mbar, polyéthylène, cuivre, diamètres admis à l'intérieur) ; méthode du DTU appliquée par extension, prise en application de la NF EN 1775. Effet de la hauteur sur la pression contrôlé appareil par appareil (NF EN 1775, § 4.5.4), avec l'altitude des niveaux. Note : textes de référence selon le bâtiment, légende des tableaux gardée avec son tableau à l'impression." },
       { v: "v1", date: "2026-11-29", titre: "Première version",
         texte: "Réseau de gaz en aval du compteur ou du poste de détente, saisi sur un synoptique : appareils, nœuds, postes de détente, tronçons. Débits des tableaux A.8 et A.9, pertes de charge de Reynouard en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur, capacité tampon des chaufferies, alertes de l'arrêté du 23 février 2018, synthèse à copier, note de calcul à la charte B27 (page de garde, sommaire, hypothèses, synoptique, résultats), enregistrement du réseau et pilotage par une IA (window.B27, WebMCP, serveur MCP, llms.txt)." }
     ],
-    outil: [["Domaine", "installations de gaz des bâtiments d'habitation et de leurs dépendances, en aval de l'organe de coupure générale (NF DTU 61.1 P7, § 1 et § A.1) ; hors domaine, la méthode s'applique par extension"],
+    outil: [["Domaine", "installations de gaz des bâtiments d'habitation et de leurs dépendances, en aval de l'organe de coupure générale (NF DTU 61.1 P7, § 1 et § A.1) ; en ERP et hors habitation, la méthode s'applique par extension, avec les contrôles du règlement ERP et du guide CNPG IG ERP"],
       ["Contrôle du moteur", "node tests/test_dtu611.js et node tests/test_ia.js"],
       ["Pilotage par une IA", "llms.txt et b27-outil.json à la racine ; window.B27 dans la page ; serveur MCP local : node src/mcp_serveur.js"]],
     methode: `<p><b>Débits.</b> En logement, tableau A.8 : un appareil, son débit ; deux, la somme ; au-delà, les deux plus puissants plus la moitié des autres, avec les débits forfaitaires du tableau A.9. En chaufferie ou hors domaine, somme des appareils qui fonctionnent en même temps (§ A.5.1.2). Débit volumique : débit calorifique divisé par le PCS.</p>
@@ -731,20 +757,22 @@
       ["Débits", "NF DTU 61.1 P7, tableaux A.8 et A.9"],
       ["Tubes et accessoires", "NF DTU 61.1 P7, tableaux A.2 et A.20"],
       ["Compteur, capacité tampon", "NF DTU 61.1 P7, tableaux A.6, A.12, A.16 et A.18"],
-      ["Réglementation", "Arrêté du 23 février 2018 modifié, art. 10.1 : 4 bar, 400 mbar en collectif, 50 mbar dans les logements des collectifs, polyéthylène"]
+      ["Réglementation", "Arrêté du 23 février 2018 modifié, art. 10.1 : 4 bar, 400 mbar en collectif, 50 mbar dans les logements des collectifs, polyéthylène"],
+      ["ERP", "Règlement ERP (arrêté du 25 juin 1980 modifié) : GZ 3 et GZ 5 § 4 (arrêté du 23 février 2025), PE 2 § 3 et PE 10 B (arrêté du 1er décembre 2025) ; guide CNPG IG ERP, édition 1 (janvier 2026) : GZ 5.4.2, 7.1.3.1, 7.1.3.4, 7.2.1"],
+      ["Exigences générales, hauteur", "NF EN 1775 (octobre 2007), § 1.1 et § 4.5 ; densités du NF DTU 61.1 P1, § 3.2"]
     ]
   };
   const AIDES_PAGE = {
     cas: { titre: "Cas d'installation", texte: "<p>Choisit d'un coup le gaz, la pression à l'origine, la perte de charge admise, la règle de débit et le matériau, selon le DTU : tableau A.7 après compteur (selon le type d'immeuble et la place du compteur), figures A.22 et A.24 en chaufferie, § A.4.1.2 et § A.4.2.2 en GPL.</p><p>Chaque valeur reste modifiable ensuite.</p>" },
     pcs: { titre: "Pouvoir calorifique supérieur", texte: "<p>Sert à passer du débit calorifique (kW) au débit volumique (m³(n)/h) des formules. Vide, l'outil prend la valeur du NF DTU 61.1 P1, § 3.2 : gaz H proche de 11,5 kWh/m³(n), gaz L proche de 10,3. Saisir la valeur du distributeur si on la connaît.</p>" },
-    usage: { titre: "Usage", texte: "<p><b>Logement</b> : débits du tableau A.8, avec les forfaits du tableau A.9.</p><p><b>Chaufferie</b> : somme des appareils qui fonctionnent en même temps (§ A.5.1.2), contrôle de la capacité tampon.</p><p><b>Tertiaire</b> : même règle que la chaufferie, hors domaine du DTU.</p>" },
-    batiment: { titre: "Bâtiment", texte: "<p>Sert aux contrôles de l'arrêté du 23 février 2018 modifié (art. 10.1) : 4 bar au plus dans les bâtiments d'habitation, coupure de sur-débit au-delà de 400 mbar en collectif, 50 mbar au plus dans les logements des collectifs.</p><p>Non résidentiel : hors domaine du NF DTU 61.1 et de l'arrêté.</p>" },
+    usage: { titre: "Usage", texte: "<p><b>Logement</b> : débits du tableau A.8, avec les forfaits du tableau A.9.</p><p><b>Chaufferie</b> : somme des appareils qui fonctionnent en même temps (§ A.5.1.2), contrôle de la capacité tampon.</p><p><b>Tertiaire</b> : même règle que la chaufferie, hors domaine du DTU ; la NF EN 1775 (§ 4.5.1, note) admet un débit maximal inférieur à la somme des débits unitaires.</p>" },
+    batiment: { titre: "Bâtiment", texte: "<p><b>Habitation</b> : arrêté du 23 février 2018 modifié (art. 10.1) : 4 bar au plus, coupure de sur-débit au-delà de 400 mbar en collectif, 50 mbar au plus dans les logements des collectifs.</p><p><b>Petit ERP</b> : 5e catégorie sans locaux à sommeil, ou local professionnel d'un immeuble d'habitation ou de bureaux, au plus 19 personnes du public (PE 2 § 3) : arrêté de 2018, l'établissement étant assimilé à un logement, et 2,16 bar au plus à l'intérieur (PE 10 B § 1 a).</p><p><b>ERP</b> : règlement ERP (GZ 5 § 4 : 4 bar ; au-delà de 400 mbar, dispositions complémentaires) et guide CNPG IG ERP (coupure automatique, polyéthylène, cuivre limité à 28 mm au-delà de 400 mbar, diamètres admis à l'intérieur).</p><p>Hors habitation, le NF DTU 61.1 s'applique par extension.</p>" },
     pression: { titre: "Pression", texte: "<p>Pression effective à l'origine de la zone : sortie du compteur, du poste de livraison ou du détendeur. 21 mbar en gaz naturel H dans les exemples et abaques du DTU. Au-delà de 50 mbar, le calcul passe en moyenne pression (NF DTU 61.1 P1, § 3.72).</p>" },
     dpadm: { titre: "Perte de charge admise", texte: "<p>Perte totale admise entre l'origine de la zone et chaque appareil. Tableau A.7 après compteur : 0,5 ou 1 mbar selon l'immeuble et la place du compteur. Chaufferie : 1 mbar sous 21 mbar, 5 mbar sous 300 mbar. GPL : 5 % de la pression en basse pression, 100 mbar sous 500 mbar.</p>" },
     singulieres: { titre: "Singularités", texte: "<p><b>Forfait</b> : longueur réelle majorée de 20 % (§ A.4.1.1, note ; § A.6.2).</p><p><b>Tableau A.20</b> : chaque accessoire compté en longueur équivalente, selon le calibre.</p><p><b>GPL</b> : 1 m de canalisation par coude ou robinet (§ A.4.1.2).</p>" },
     simultane: { titre: "Fonctionnement simultané", texte: "<p>En chaufferie, le débit pris en compte est celui des appareils susceptibles de fonctionner en même temps (§ A.5.1.2). Décocher un appareil de secours : il ne compte plus dans les débits, sauf sur son propre tronçon.</p>" },
     qn: { titre: "Débit nominal du poste", texte: "<p>Débit nominal du poste de livraison, mesuré sous la pression aval maximale de service. La canalisation entre le poste et la chaufferie doit offrir une capacité tampon de Qn/500 m³ jusqu'à 50 mbar (tableau A.12), Qn/1000 m³ de 50 à 400 mbar (tableau A.16).</p>" },
-    pose: { titre: "Pose", texte: "<p>Le polyéthylène est interdit à l'intérieur des bâtiments, en aérien (sauf remontée en façade protégée) et enterré sous un bâtiment (arrêté du 23 février 2018 modifié, art. 10.1.2).</p>" },
+    pose: { titre: "Pose", texte: "<p>Le polyéthylène est interdit à l'intérieur des bâtiments, en aérien (sauf remontée en façade protégée) et enterré sous un bâtiment (arrêté du 23 février 2018 modifié, art. 10.1.2). En ERP, il sert seulement aux canalisations enterrées extérieures aux bâtiments, avec une remontée protégée d'au plus 2 m le long d'une façade (guide CNPG IG ERP, GZ 7.1.3.1).</p><p>En ERP, une canalisation posée à l'intérieur est comparée aux diamètres intérieurs admis avant les locaux d'utilisation (GZ 7.2.1).</p>" },
     tube: { titre: "Tube", texte: "<p>Automatique : le plus petit tube du tableau A.2 qui tient la perte admise. Un tube imposé est gardé tel quel ; si la perte devient trop forte, une alerte le dit.</p>" },
     debit: { titre: "Débit calorifique", texte: "<p>Débit calorifique nominal de l'appareil, rapporté au PCS, donné par le fabricant (kW). Pour une chaudière décrite par sa puissance utile, choisir plutôt \"Chauffage\" : le tableau A.9 compte 1,3 kW par kW de puissance nominale.</p>" },
     nombre: { titre: "Nombre", texte: "<p>Appareils identiques desservis depuis ce point : chacun compte comme un appareil dans les débits.</p>" }
@@ -756,6 +784,7 @@
   CHARTE.initAide(AIDES_PAGE);
   CHARTE.initModales({ apropos: APROPOS, synthese });
   if (!reseau.parametres.etages || !reseau.parametres.etages.length) reseau.parametres.etages = [{ nom: "RDC", altitude: 0 }];
+  completerAltitudes();
   initAffaire();
   parametres();
   syn.normaliser();

@@ -1,6 +1,6 @@
 # Calculette Gaz (outils B27)
 
-> Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, calibres, pertes de charge de Reynouard, pressions aux appareils, compteur, capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié. Un agent peut calculer, contrôler la conformité et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+> Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, calibres, pertes de charge de Reynouard, pressions aux appareils, compteur, capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié et, en ERP, du règlement ERP et du guide CNPG IG ERP, effet de la hauteur sur la pression (NF EN 1775, § 4.5.4). Un agent peut calculer, contrôler la conformité et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
 
 Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
 
@@ -28,7 +28,8 @@ Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `gaz_ca
 - Appareils : `categorie` du tableau A.9 (`cuisson`, `chauffe_eau`, `chauffe_bains_23`...), `chauffage` avec `puissance` nominale en kW (débit 1,3 fois la puissance), `fabricant` avec `debit` calorifique en kW rapporté au PCS. Un appareil termine toujours sa branche. Hors logement, `simultane: false` retire un appareil de secours des débits des tronçons communs.
 - Postes de détente : `type: "detente"` avec `pression` aval et `dpAdm` en mbar ; ils ouvrent une nouvelle zone de pression.
 - Tronçons : `materiau` (`cuivre`, `acier`, `acier_mince`, `pe`), `pose` (`interieur`, `exterieur`, `enterre` ; le polyéthylène n'est admis qu'enterré), `tube` imposé par son identifiant du catalogue (`"22x1"`), `accessoires` comptés quand `parametres.singulieres` vaut `tableau` ou `gpl1m`.
-- `parametres.etages` sert au dessin seulement : la hauteur n'entre pas dans le calcul.
+- `parametres.batiment` : `individuel` ou `collectif` (habitation, arrêté du 23 février 2018), `erp_petit` (ERP de 5e catégorie de l'article PE 2 § 3, assimilé à un logement), `erp` (règlement ERP et guide CNPG IG ERP), `autre` (non résidentiel hors ERP). Hors habitation, la méthode du DTU s'applique par extension et une alerte le dit.
+- `parametres.etages` : niveaux du bas vers le haut avec leur `altitude` en m (3 m au-dessus du niveau inférieur si elle manque) ; avec le champ `etage` des nœuds, elle sert au contrôle de l'effet de la hauteur sur la pression (NF EN 1775, § 4.5.4), qui n'entre pas dans les pertes de charge (`effet_hauteur_mbar` dans le résumé).
 
 ## Déroulé type
 

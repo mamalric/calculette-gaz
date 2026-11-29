@@ -3,7 +3,7 @@
  "titre": "Calculette Gaz : le parcours de l'utilisateur",
  "sous_titre": [
   "Version 1, validée le 2026-11-29",
-  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; étapes codées ; site et carte du Hub publiés le 2026-11-29."
+  "Vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; site et Hub publiés le 2026-11-29 ; ERP et hauteur le 2026-11-30."
  ],
  "titre_pos": [
   40.0,
@@ -80,9 +80,9 @@
    "etat": "en_cours",
    "titre": "Cas d'installation",
    "texte": [
-    "logement, chaufferie, GPL, hors DTU"
+    "logement, chaufferie, GPL, ERP, hors DTU"
    ],
-   "note": "onglet Projet, 11 cas proposés"
+   "note": "onglet Projet, 12 cas proposés"
   },
   {
    "id": "e2",
@@ -184,9 +184,9 @@
    "etat": "en_cours",
    "titre": "Pressions aux appareils",
    "texte": [
-    "plage du tableau A.1, perte admissible"
+    "plage du tableau A.1, perte admise, effet de la hauteur"
    ],
-   "note": "moteur codé et testé le 2026-11-29"
+   "note": "hauteur (NF EN 1775) ajoutée le 2026-11-30"
   },
   {
    "id": "c5",
@@ -197,9 +197,9 @@
    "etat": "en_cours",
    "titre": "Alertes",
    "texte": [
-    "arrêté de 2018 art. 10.1, § A.4.2, Q/D, hors domaine"
+    "arrêté de 2018, ERP, guide IG, Q/D"
    ],
-   "note": "moteur codé et testé le 2026-11-29"
+   "note": "ERP codé et testé le 2026-11-30"
   },
   {
    "id": "c6",
@@ -290,7 +290,7 @@
    "lignes": [
     "1. Une calculette, une tuile du Hub : réseau en aval du compteur ou du poste de détente.",
     "2. Calcul par les formules de Reynouard (§ A.6), pas par lecture des abaques.",
-    "3. Hors habitation : même méthode, mention \"hors domaine\", après lecture de GZ, NF EN 1775 et IG.",
+    "3. Hors habitation : même méthode par extension, contrôles ERP (GZ, PE 10 B, guide IG) et hauteur (NF EN 1775).",
     "4. GPL dès la version 1.",
     "5. Simultanéité hors logement : une case par appareil, cochée par défaut.",
     "6. Matériaux : acier, cuivre, PE enterré (tableau A.2).",

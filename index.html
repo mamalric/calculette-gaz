@@ -88,8 +88,8 @@
         <div class="panel">
           <h2 data-ico="couches">Niveaux<span class="droite"><button type="button" class="btn sec petit" id="bAjoutEtage" data-ico="plus">Niveau</button><button type="button" class="btn sec petit" id="bRetireEtage" data-ico="moins">Niveau</button></span></h2>
           <div class="body">
-            <table class="etages"><thead><tr><th>Niveau</th></tr></thead><tbody id="listeEtages"></tbody></table>
-            <p class="hint">Bandes du synoptique, pour la lecture du dessin. La hauteur n'entre pas dans le calcul : la méthode du § A.4 ne compte pas l'effet de la hauteur sur la pression du gaz.</p>
+            <table class="etages"><thead><tr><th>Niveau</th><th>Altitude (m)</th></tr></thead><tbody id="listeEtages"></tbody></table>
+            <p class="hint">Bandes du synoptique. L'altitude sert au contrôle de l'effet de la hauteur sur la pression (NF EN 1775, § 4.5.4), qui n'entre pas dans les pertes de charge du § A.4.</p>
           </div>
         </div>
         <div class="panel">
@@ -111,7 +111,7 @@
               <div class="fld"><label for="pGaz">Gaz</label><select id="pGaz"></select></div>
               <div class="fld"><label for="pPcs" data-aide="pcs">PCS</label><div class="ligne"><input id="pPcs" type="number" step="0.01" min="0"><span class="unite">kWh/m³(n)</span></div></div>
               <div class="fld"><label for="pUsage" data-aide="usage">Usage</label><select id="pUsage"><option value="logement">Logement</option><option value="chaufferie">Chaufferie ou mini-chaufferie</option><option value="tertiaire">Tertiaire (hors domaine du DTU)</option></select></div>
-              <div class="fld"><label for="pBatiment" data-aide="batiment">Bâtiment</label><select id="pBatiment"><option value="individuel">Habitation individuelle</option><option value="collectif">Habitation collective</option><option value="autre">Non résidentiel (hors domaine)</option></select></div>
+              <div class="fld"><label for="pBatiment" data-aide="batiment">Bâtiment</label><select id="pBatiment"></select></div>
               <div class="fld"><label for="pPression" data-aide="pression">Pression à l'origine</label><div class="ligne"><input id="pPression" type="number" step="1" min="0"><span class="unite">mbar</span></div></div>
               <div class="fld"><label for="pDp" data-aide="dpadm">Perte de charge admise</label><div class="ligne"><input id="pDp" type="number" step="0.05" min="0"><span class="unite">mbar</span></div></div>
               <div class="fld"><label for="pSing" data-aide="singulieres">Singularités</label><select id="pSing"><option value="forfait">Forfait sur la longueur</option><option value="tableau">Accessoires, tableau A.20</option><option value="gpl1m">GPL : 1 m par coude ou robinet</option></select></div>
@@ -196,12 +196,12 @@
 </footer>
 
 <script src="src/charte.js?v=1"></script>
-<script src="src/dtu611.js?v=3"></script>
+<script src="src/dtu611.js?v=6"></script>
 <script src="src/appareils_gaz_svg.js?v=1"></script>
 <script src="src/synoptique.js?v=2"></script>
 <script src="src/charte_b27.js?v=1"></script>
-<script src="src/note_b27.js?v=1"></script>
-<script src="src/api_ia.js?v=1"></script>
-<script src="src/gaz.js?v=10"></script>
+<script src="src/note_b27.js?v=3"></script>
+<script src="src/api_ia.js?v=3"></script>
+<script src="src/gaz.js?v=12"></script>
 </body>
 </html>

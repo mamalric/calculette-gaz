@@ -19,7 +19,7 @@
     version: "1",
     // adresse prévue à la publication (dépôt à créer) : à confirmer avec la tuile du Hub B27
     url: "https://mamalric.github.io/calculette-gaz/",
-    description: "Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits (tableaux A.8 et A.9), pertes de charge par les formules de Reynouard (§ A.6.1) en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur (tableau A.6), capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié. Gaz naturel H et L, propane, butane, airs propanés et butané.",
+    description: "Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits (tableaux A.8 et A.9), pertes de charge par les formules de Reynouard (§ A.6.1) en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur (tableau A.6), capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié et, en ERP, du règlement ERP et du guide CNPG IG ERP, effet de la hauteur sur la pression (NF EN 1775, § 4.5.4). Gaz naturel H et L, propane, butane, airs propanés et butané.",
     avertissement: "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note."
   };
   const P = "gaz_";
@@ -27,7 +27,7 @@
   const arr = (x, d = 3) => x == null || !isFinite(x) ? null : Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
   const copie = x => JSON.parse(JSON.stringify(x == null ? {} : x));
   const ETAGES = [{ nom: "RDC", altitude: 0 }];
-  const USAGES = ["logement", "chaufferie", "tertiaire"], BATIMENTS = ["individuel", "collectif", "autre"];
+  const USAGES = ["logement", "chaufferie", "tertiaire"], BATIMENTS = Object.keys(D.BATIMENTS);
   const SINGULIERES = ["forfait", "tableau", "gpl1m"], POSES = ["interieur", "exterieur", "enterre"], TYPES = ["source", "noeud", "detente", "appareil"];
   const cleTube = t => String(t).replace(/\s/g, "").replace(/,/g, ".").replace("×", "x");
 
@@ -51,12 +51,12 @@
             pression: { type: "number", description: "Pression effective à l'origine du réseau (sortie du compteur ou du poste), en mbar. Au-delà de 50 mbar, calcul en moyenne pression (NF DTU 61.1 P1, § 3.72)." },
             dpAdm: { type: "number", description: "Perte de charge admise entre l'origine et chaque appareil, en mbar : tableau A.7 après compteur (0,5 ou 1), 1 ou 5 en chaufferie (figures A.22 et A.24), 5 % de la pression en GPL (§ A.4.1.2), 100 sous 500 mbar (§ A.4.2.2)." },
             usage: { type: "string", enum: USAGES, description: "logement : débits du tableau A.8 ; chaufferie : somme des appareils simultanés (§ A.5.1.2) et capacité tampon ; tertiaire : hors domaine du DTU, même règle que la chaufferie, signalé en alerte." },
-            batiment: { type: "string", enum: BATIMENTS, description: "Pour les contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; autre : non résidentiel, hors domaine." },
+            batiment: { type: "string", enum: BATIMENTS, description: "individuel, collectif : habitation, contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; erp_petit : ERP de 5e catégorie de l'article PE 2 § 3 (au plus 19 personnes du public, sans locaux à sommeil, ou local professionnel d'un immeuble d'habitation ou de bureaux), assimilé à un logement, 2,16 bar au plus (PE 10 B § 1 a) ; erp : autres ERP, règlement ERP (GZ 5 § 4) et guide CNPG IG ERP (GZ 5.4.2, 7.1.3.1, 7.1.3.4, 7.2.1) ; autre : non résidentiel hors ERP, réglementation propre non contrôlée. Hors habitation, méthode du DTU par extension." },
             materiau: { type: "string", enum: mats, description: "Matériau par défaut des tronçons (tableau A.2) : " + Object.entries(D.MATERIAUX).map(([k, m]) => `${k} (${m.nom}${m.enterreSeulement ? ", enterré seulement" : ""})`).join(", ") + "." },
             singulieres: { type: "string", enum: SINGULIERES, description: "forfait : longueur majorée de parametres.forfait % (§ A.6.2) ; tableau : accessoires de chaque tronçon en longueurs équivalentes (tableau A.20) ; gpl1m : 1 m par coude ou robinet (§ A.4.1.2)." },
             forfait: { type: "number", default: 20, description: "Majoration forfaitaire des longueurs, en % (20 % au § A.6.2)." },
             propaneRaccordable: { type: "boolean", default: false, description: "Propane susceptible d'être raccordé plus tard au réseau de gaz naturel : à calculer en gaz H (§ A.4.1, note 2), signalé en alerte." },
-            etages: { type: "array", description: "Niveaux du bas vers le haut, pour le dessin seulement (la hauteur n'entre pas dans le calcul) ; l'indice sert de champ etage aux nœuds.", items: { type: "object", required: ["nom"], properties: { nom: { type: "string" }, altitude: { type: "number" } } } }
+            etages: { type: "array", description: "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. L'altitude (m) sert au contrôle de l'effet de la hauteur sur la pression (NF EN 1775, § 4.5.4), qui n'entre pas dans les pertes de charge : 3 m au-dessus du niveau inférieur si elle manque.", items: { type: "object", required: ["nom"], properties: { nom: { type: "string" }, altitude: { type: "number", description: "Altitude du niveau, en m." } } } }
           }
         },
         noeuds: {
@@ -67,7 +67,7 @@
               id: { type: "string" },
               nom: { type: "string" },
               type: { type: "string", enum: TYPES, description: "source : compteur, poste de livraison ou citerne ; noeud : dérivation ; detente : poste de détente ; appareil : appareil à gaz, toujours en bout de ligne." },
-              etage: { type: "integer", minimum: 0, default: 0, description: "Indice du niveau dans parametres.etages." },
+              etage: { type: "integer", minimum: 0, default: 0, description: "Indice du niveau dans parametres.etages, pour l'effet de la hauteur entre l'origine de la zone et chaque appareil." },
               pression: { type: "number", description: "Source : pression à l'origine propre à ce point, en mbar (sinon parametres.pression). Detente : pression aval, en mbar." },
               dpAdm: { type: "number", description: "Source ou detente : perte de charge admise dans la zone qui part de ce point, en mbar (source : sinon parametres.dpAdm ; detente : 1 mbar par défaut)." },
               qnPoste: { type: "number", description: "Source, en chaufferie : débit nominal du poste de livraison en m³/h, pour la capacité tampon (tableaux A.12 et A.16)." },
@@ -91,7 +91,7 @@
               vers: { type: "string", description: "Nœud aval." },
               longueur: { type: "number", minimum: 0, description: "Longueur réelle en m." },
               materiau: { type: "string", enum: mats, description: "Matériau propre au tronçon (sinon parametres.materiau)." },
-              pose: { type: "string", enum: POSES, default: "interieur", description: "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2)." },
+              pose: { type: "string", enum: POSES, default: "interieur", description: "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2 ; en ERP, guide CNPG IG ERP, GZ 7.1.3.1). En ERP, une pose intérieure est comparée aux diamètres admis avant les locaux d'utilisation (GZ 7.2.1)." },
               tube: { type: "string", description: "Tube imposé, par son identifiant \"diamètre extérieur x épaisseur\" en mm du catalogue du matériau (gaz_catalogue), par exemple \"22x1\" en cuivre ; absent : le plus petit tube qui tient la perte admise." },
               accessoires: { type: "object", description: "Avec singulieres = tableau ou gpl1m : nombre de chaque accessoire sur le tronçon.", properties: acc, additionalProperties: false }
             }
@@ -134,6 +134,10 @@
     if (!(Number(p.pression) > 0)) erreurs.push("parametres.pression manquante ou nulle (mbar).");
     if (!(Number(p.dpAdm) > 0)) erreurs.push("parametres.dpAdm manquante ou nulle (mbar).");
     if (!Array.isArray(p.etages) || !p.etages.length) p.etages = copie(ETAGES);
+    const niv = D.altitudesNiveaux(p.etages);
+    p.etages.forEach((e, i) => {
+      if (e && !niv.saisie[i]) { e.altitude = niv.alt[i]; if (i > 0) ajouts.push(`parametres.etages[${i}].altitude = ${e.altitude} m (3 m au-dessus du niveau inférieur)`); }
+    });
     if (!Array.isArray(r.noeuds)) { erreurs.push("noeuds doit être une liste."); r.noeuds = []; }
     if (!Array.isArray(r.troncons)) { erreurs.push("troncons doit être une liste."); r.troncons = []; }
 
@@ -202,7 +206,7 @@
       conforme,
       verdict: erreurs.length ? `Réseau incomplet ou invalide : ${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""} à corriger.`
         : !debit ? "Aucun appareil relié au point d'alimentation : pas de débit."
-        : hautes.length ? `Non conforme ou hors domaine : ${hautes.length} alerte${hautes.length > 1 ? "s" : ""} haute${hautes.length > 1 ? "s" : ""} (perte de charge, pression aux appareils, domaine du DTU ou arrêté du 23 février 2018).`
+        : hautes.length ? `Non conforme ou hors domaine : ${hautes.length} alerte${hautes.length > 1 ? "s" : ""} haute${hautes.length > 1 ? "s" : ""} (perte de charge, pression aux appareils, domaine du DTU ou réglementation : arrêté du 23 février 2018, règlement ERP, guide CNPG IG ERP).`
         : `Conforme au NF DTU 61.1 P7, annexe A : pertes de charge dans la limite admise et pressions des appareils dans la plage du tableau A.1${res.alertes.length ? `, avec ${res.alertes.length} point${res.alertes.length > 1 ? "s" : ""} d'attention` : ""}.`,
       points_alimentation: sources.map(s => ({ id: s.id, nom: s.nom, p_mbar: arr(s.p0, 1), perte_admise_mbar: arr(s.dpAdm, 3), q_kw: arr(s.q_kW, 2), q_m3n_h: arr(s.q_m3h, 3),
         ...(s.q_kgh != null ? { q_kg_h: arr(s.q_kgh, 3) } : {}), ...(s.compteurRef ? { compteur: s.compteur || null, compteur_reference: s.compteurRef } : {}),
@@ -221,7 +225,8 @@
       appareils: r.noeuds.filter(n => n.type === "appareil" || n.type === "detente").map(n => {
         const x = res.noeuds[n.id], z = zoneDe(n.id);
         if (!x) return { id: n.id, nom: n.nom, type: n.type, relie: false };
-        const o = { id: n.id, nom: n.nom || n.id, type: n.type, alimente_depuis: z ? z.id : null, p_entree_mbar: arr(x.p, 3), pertes_mbar: arr(x.perte, 4), perte_admise_mbar: z ? arr(z.dpAdm, 3) : null };
+        const o = { id: n.id, nom: n.nom || n.id, type: n.type, alimente_depuis: z ? z.id : null, p_entree_mbar: arr(x.p, 3), pertes_mbar: arr(x.perte, 4), perte_admise_mbar: z ? arr(z.dpAdm, 3) : null,
+          ...(x.hauteur ? { denivele_m: arr(x.hauteur.dH, 2), effet_hauteur_mbar: arr(x.hauteur.dp, 3) } : {}) };
         if (n.type === "detente") return { ...o, p_aval_mbar: arr((res.zones[n.id] || {}).p0, 1) };
         const al = res.alertes.filter(a => a.cible === n.id);
         return { ...o, categorie: n.categorie, nombre: Math.max(1, Number(n.nombre) || 1), debit_unitaire_kw: arr(D.debitAppareil(n), 2), ...(p.usage !== "logement" ? { simultane: n.simultane !== false } : {}),
@@ -291,7 +296,7 @@
         description: "Rend le réseau de la maison des figures A.19 et A.20 du NF DTU 61.1 P7 au format attendu par gaz_calculer : modèle à recopier.",
         inputSchema: sansEntree, executer: () => exemple() },
       { name: P + "calculer", title: "Calculer les conduites de gaz (NF DTU 61.1 P7)", lieu: "partout", lecture: true,
-        description: "Dimensionne les conduites de gaz en aval du compteur, du poste ou du détendeur selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, plus petit tube du tableau A.2 qui tient la perte admise, pertes de charge de Reynouard, pressions à l'entrée des appareils (tableau A.1), compteur, capacité tampon, alertes de l'arrêté du 23 février 2018 modifié. Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
+        description: "Dimensionne les conduites de gaz en aval du compteur, du poste ou du détendeur selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, plus petit tube du tableau A.2 qui tient la perte admise, pertes de charge de Reynouard, pressions à l'entrée des appareils (tableau A.1), compteur, capacité tampon, alertes de l'arrêté du 23 février 2018 modifié, du règlement ERP et du guide CNPG IG ERP, effet de la hauteur (NF EN 1775, § 4.5.4). Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
         inputSchema: { type: "object", required: ["reseau"], properties: { reseau: schema() } }, executer: a => calculer(a && a.reseau).resume }
     ];
   }

@@ -2,7 +2,8 @@
    générateur commun des notes de calcul fluides (page de garde, suivi des révisions, sommaire,
    titres noirs à filet vert, tableaux, encadrés, en-têtes et pieds de page @page).
    La note s'ouvre dans un nouvel onglet ; on l'enregistre en PDF par l'impression du navigateur.
-   Les numéros de page du sommaire sont calculés par la note elle-même (voir paginer). */
+   Les numéros de page du sommaire sont calculés par la note elle-même (voir paginer).
+   Copie de la Calculette Gaz : la légende d'un tableau ne se sépare plus de son tableau à l'impression. */
 (function (racine) {
   "use strict";
   const C = racine.CHARTE_B27;
@@ -17,6 +18,7 @@
 @media screen{.page.feuille{min-height:297mm}}
 table{table-layout:fixed;} thead{display:table-header-group;}
 th.n{text-align:right;} td.n{text-align:right;white-space:nowrap;}
+table+p.note{break-before:avoid;page-break-before:avoid;}
 tr.g td{font-weight:700;}
 th.c,td.c{text-align:center;} td.creux{background:#E9ECE6 !important;}
 tr.tot td{font-weight:700;background:#E3EFD0 !important;border-top:1.5px solid var(--blue);}

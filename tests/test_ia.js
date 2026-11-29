@@ -81,8 +81,24 @@ const META = { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.mode
     assert.ok(r.alertes.some(a => a.niveau === "haute" && /admis/.test(a.texte)));
     assert.strictEqual(r.troncons[0].tube_impose, true);
   });
+  await test("ERP sur deux niveaux : contrôles ERP, altitude complétée, effet de la hauteur dans le résumé", () => {
+    const e = IA.exemple();
+    e.parametres = { cas: "erp", etages: [{ nom: "RDC", altitude: 0 }, { nom: "R+1" }] };
+    e.noeuds.forEach(x => { if (x.type === "appareil") x.etage = 1; });
+    const { reseau, resume } = IA.calculer(e);
+    assert.deepStrictEqual(resume.erreurs, []);
+    assert.strictEqual(reseau.parametres.batiment, "erp");
+    assert.strictEqual(reseau.parametres.etages[1].altitude, 3);
+    assert.ok(resume.completions.some(c => /etages\[1\]\.altitude = 3 m/.test(c)));
+    assert.ok(resume.alertes.some(a => a.niveau === "info" && /recevant du public/.test(a.texte)));
+    const ap = resume.appareils.find(x => x.type === "appareil");
+    assert.strictEqual(ap.denivele_m, 3);
+    assert.ok(ap.effet_hauteur_mbar > 0); // gaz naturel qui monte : la pression augmente
+    assert.ok(IA.calculer(Object.assign(IA.exemple(), { parametres: { batiment: "erp_petit" } })).resume.erreurs.length === 0);
+  });
   await test("schéma : énumérations tirées du moteur, l'exemple n'emploie que des valeurs admises", () => {
     const s = IA.schema();
+    assert.deepStrictEqual(s.properties.parametres.properties.batiment.enum, Object.keys(D.BATIMENTS));
     assert.deepStrictEqual(s.properties.parametres.properties.cas.enum, D.CAS.map(c => c.id));
     assert.deepStrictEqual(s.properties.noeuds.items.properties.categorie.enum, D.APPAREILS.map(a => a.id));
     assert.deepStrictEqual(Object.keys(s.properties.troncons.items.properties.accessoires.properties), Object.keys(D.A20));

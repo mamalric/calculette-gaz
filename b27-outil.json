@@ -4,7 +4,7 @@
  "nom": "Calculette Gaz",
  "version": "1",
  "url": "https://mamalric.github.io/calculette-gaz/",
- "description": "Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits (tableaux A.8 et A.9), pertes de charge par les formules de Reynouard (§ A.6.1) en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur (tableau A.6), capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié. Gaz naturel H et L, propane, butane, airs propanés et butané.",
+ "description": "Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits (tableaux A.8 et A.9), pertes de charge par les formules de Reynouard (§ A.6.1) en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur (tableau A.6), capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié et, en ERP, du règlement ERP et du guide CNPG IG ERP, effet de la hauteur sur la pression (NF EN 1775, § 4.5.4). Gaz naturel H et L, propane, butane, airs propanés et butané.",
  "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note.",
  "pages": [
   {
@@ -72,7 +72,7 @@
   {
    "name": "gaz_calculer",
    "title": "Calculer les conduites de gaz (NF DTU 61.1 P7)",
-   "description": "Dimensionne les conduites de gaz en aval du compteur, du poste ou du détendeur selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, plus petit tube du tableau A.2 qui tient la perte admise, pertes de charge de Reynouard, pressions à l'entrée des appareils (tableau A.1), compteur, capacité tampon, alertes de l'arrêté du 23 février 2018 modifié. Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
+   "description": "Dimensionne les conduites de gaz en aval du compteur, du poste ou du détendeur selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, plus petit tube du tableau A.2 qui tient la perte admise, pertes de charge de Reynouard, pressions à l'entrée des appareils (tableau A.1), compteur, capacité tampon, alertes de l'arrêté du 23 février 2018 modifié, du règlement ERP et du guide CNPG IG ERP, effet de la hauteur (NF EN 1775, § 4.5.4). Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
    "inputSchema": {
     "type": "object",
     "required": [
@@ -108,10 +108,11 @@
            "gpl_propane_bp",
            "gpl_butane_bp",
            "gpl_mp",
+           "erp",
            "tertiaire"
           ],
           "default": "logement_limite",
-          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; tertiaire (Bâtiment non résidentiel (hors domaine du DTU), § A.6 par extension)."
+          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; erp (Établissement recevant du public (hors domaine du DTU), tableau A.7 et § A.6, par extension) ; tertiaire (Autre bâtiment non résidentiel (hors domaine du DTU), tableau A.7 et § A.6, par extension)."
          },
          "gaz": {
           "type": "string",
@@ -155,9 +156,11 @@
           "enum": [
            "individuel",
            "collectif",
+           "erp_petit",
+           "erp",
            "autre"
           ],
-          "description": "Pour les contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; autre : non résidentiel, hors domaine."
+          "description": "individuel, collectif : habitation, contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; erp_petit : ERP de 5e catégorie de l'article PE 2 § 3 (au plus 19 personnes du public, sans locaux à sommeil, ou local professionnel d'un immeuble d'habitation ou de bureaux), assimilé à un logement, 2,16 bar au plus (PE 10 B § 1 a) ; erp : autres ERP, règlement ERP (GZ 5 § 4) et guide CNPG IG ERP (GZ 5.4.2, 7.1.3.1, 7.1.3.4, 7.2.1) ; autre : non résidentiel hors ERP, réglementation propre non contrôlée. Hors habitation, méthode du DTU par extension."
          },
          "materiau": {
           "type": "string",
@@ -190,7 +193,7 @@
          },
          "etages": {
           "type": "array",
-          "description": "Niveaux du bas vers le haut, pour le dessin seulement (la hauteur n'entre pas dans le calcul) ; l'indice sert de champ etage aux nœuds.",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. L'altitude (m) sert au contrôle de l'effet de la hauteur sur la pression (NF EN 1775, § 4.5.4), qui n'entre pas dans les pertes de charge : 3 m au-dessus du niveau inférieur si elle manque.",
           "items": {
            "type": "object",
            "required": [
@@ -201,7 +204,8 @@
              "type": "string"
             },
             "altitude": {
-             "type": "number"
+             "type": "number",
+             "description": "Altitude du niveau, en m."
             }
            }
           }
@@ -237,7 +241,7 @@
            "type": "integer",
            "minimum": 0,
            "default": 0,
-           "description": "Indice du niveau dans parametres.etages."
+           "description": "Indice du niveau dans parametres.etages, pour l'effet de la hauteur entre l'origine de la zone et chaque appareil."
           },
           "pression": {
            "type": "number",
@@ -344,7 +348,7 @@
             "enterre"
            ],
            "default": "interieur",
-           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2)."
+           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2 ; en ERP, guide CNPG IG ERP, GZ 7.1.3.1). En ERP, une pose intérieure est comparée aux diamètres admis avant les locaux d'utilisation (GZ 7.2.1)."
           },
           "tube": {
            "type": "string",
@@ -476,10 +480,11 @@
            "gpl_propane_bp",
            "gpl_butane_bp",
            "gpl_mp",
+           "erp",
            "tertiaire"
           ],
           "default": "logement_limite",
-          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; tertiaire (Bâtiment non résidentiel (hors domaine du DTU), § A.6 par extension)."
+          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; erp (Établissement recevant du public (hors domaine du DTU), tableau A.7 et § A.6, par extension) ; tertiaire (Autre bâtiment non résidentiel (hors domaine du DTU), tableau A.7 et § A.6, par extension)."
          },
          "gaz": {
           "type": "string",
@@ -523,9 +528,11 @@
           "enum": [
            "individuel",
            "collectif",
+           "erp_petit",
+           "erp",
            "autre"
           ],
-          "description": "Pour les contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; autre : non résidentiel, hors domaine."
+          "description": "individuel, collectif : habitation, contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; erp_petit : ERP de 5e catégorie de l'article PE 2 § 3 (au plus 19 personnes du public, sans locaux à sommeil, ou local professionnel d'un immeuble d'habitation ou de bureaux), assimilé à un logement, 2,16 bar au plus (PE 10 B § 1 a) ; erp : autres ERP, règlement ERP (GZ 5 § 4) et guide CNPG IG ERP (GZ 5.4.2, 7.1.3.1, 7.1.3.4, 7.2.1) ; autre : non résidentiel hors ERP, réglementation propre non contrôlée. Hors habitation, méthode du DTU par extension."
          },
          "materiau": {
           "type": "string",
@@ -558,7 +565,7 @@
          },
          "etages": {
           "type": "array",
-          "description": "Niveaux du bas vers le haut, pour le dessin seulement (la hauteur n'entre pas dans le calcul) ; l'indice sert de champ etage aux nœuds.",
+          "description": "Niveaux du bas vers le haut ; l'indice sert de champ etage aux nœuds. L'altitude (m) sert au contrôle de l'effet de la hauteur sur la pression (NF EN 1775, § 4.5.4), qui n'entre pas dans les pertes de charge : 3 m au-dessus du niveau inférieur si elle manque.",
           "items": {
            "type": "object",
            "required": [
@@ -569,7 +576,8 @@
              "type": "string"
             },
             "altitude": {
-             "type": "number"
+             "type": "number",
+             "description": "Altitude du niveau, en m."
             }
            }
           }
@@ -605,7 +613,7 @@
            "type": "integer",
            "minimum": 0,
            "default": 0,
-           "description": "Indice du niveau dans parametres.etages."
+           "description": "Indice du niveau dans parametres.etages, pour l'effet de la hauteur entre l'origine de la zone et chaque appareil."
           },
           "pression": {
            "type": "number",
@@ -712,7 +720,7 @@
             "enterre"
            ],
            "default": "interieur",
-           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2)."
+           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2 ; en ERP, guide CNPG IG ERP, GZ 7.1.3.1). En ERP, une pose intérieure est comparée aux diamètres admis avant les locaux d'utilisation (GZ 7.2.1)."
           },
           "tube": {
            "type": "string",

@@ -217,7 +217,7 @@ test("alertes : polyéthylène, collectif, hors domaine, tube imposé, propane",
 
   res = exempleA19(); res.parametres = { cas: "tertiaire" };
   r = D.calculer(res);
-  assert.ok(alertesHautes(r).some(a => /hors du domaine/.test(a.texte)));
+  assert.ok(alertesHautes(r).some(a => /hors domaine du NF DTU 61\.1/.test(a.texte)));
 
   res = exempleA19(); res.troncons[0].tube = "18 × 1";
   r = D.calculer(res);
@@ -229,6 +229,91 @@ test("alertes : polyéthylène, collectif, hors domaine, tube imposé, propane",
   assert.ok(r.alertes.some(a => /§ A\.4\.1, note 2/.test(a.texte)));
   proche(r.troncons.T1.q_kgh, 36.4 / 13.8, 1e-9);
   assert.strictEqual(r.sources.C.compteur, undefined);
+});
+// Hors habitation : règlement ERP (GZ 5 § 4, PE 10 B § 1 a), guide CNPG IG ERP (GZ 5.4.2, 7.1.3.1,
+// 7.1.3.4, 7.2.1) et NF EN 1775 (§ 1.1, § 4.5), lus le 2026-11-29.
+function directe(cas, pression, dpAdm, debit, longueur, troncon) {
+  return {
+    parametres: { cas, pression, dpAdm },
+    noeuds: [{ id: "S", nom: "Poste", type: "source" }, { id: "K", nom: "Chaudière", type: "appareil", categorie: "fabricant", debit }],
+    troncons: [Object.assign({ id: "T1", de: "S", vers: "K", longueur }, troncon || {})]
+  };
+}
+const texte = (r, re, niveau) => r.alertes.some(a => re.test(a.texte) && (!niveau || a.niveau === niveau));
+test("ERP : domaine, 4 bar et 400 mbar, cuivre, diamètres intérieurs, polyéthylène", () => {
+  let r = D.calculer(directe("erp", 21, 1, 60, 10));
+  assert.deepStrictEqual(r.erreurs, []);
+  assert.strictEqual(r.horsDomaine, true);
+  assert.ok(texte(r, /^Établissement recevant du public : hors domaine/, "info"));
+  assert.ok(!r.alertes.some(a => a.niveau !== "info"));
+  assert.strictEqual(alertesHautes(r).length, 0);
+  assert.ok(r.hypotheses.some(h => /NF EN 1775 \(§ 4\.5\.2\)/.test(h)));
+  assert.ok(!texte(r, /400 mbar/));
+  r = D.calculer(directe("erp", 500, 50, 600, 20, { materiau: "cuivre", tube: "35x1" }));
+  assert.ok(texte(r, /GZ 5 § 4/, "moyenne") && texte(r, /GZ 5\.4\.2/));
+  assert.ok(texte(r, /GZ 7\.1\.3\.4/, "haute"));
+  r = D.calculer(directe("erp", 500, 50, 600, 20, { materiau: "cuivre", tube: "28x1" }));
+  assert.ok(!texte(r, /GZ 7\.1\.3\.4/));
+  r = D.calculer(directe("erp", 4500, 100, 600, 20));
+  assert.ok(texte(r, /ne dépasse pas 4 bar \(règlement ERP, GZ 5 § 4\)/, "haute"));
+  // GZ 7.2.1 : au plus 100 mbar, 108 mm de diamètre intérieur à l'intérieur de l'ERP
+  r = D.calculer(directe("erp", 21, 1, 600, 20, { tube: "139.7x5" }));
+  assert.ok(texte(r, /plus de 108 mm de diamètre intérieur jusqu'à 100 mbar \(GZ 7\.2\.1\)/, "moyenne"));
+  r = D.calculer(directe("erp", 21, 1, 600, 20, { tube: "139.7x5", pose: "exterieur" }));
+  assert.ok(!texte(r, /GZ 7\.2\.1/));
+  r = D.calculer(directe("erp", 300, 5, 600, 20, { tube: "88.9x4" }));
+  assert.ok(texte(r, /plus de 70 mm de diamètre intérieur jusqu'à 400 mbar/));
+  r = D.calculer(directe("erp", 21, 1, 30, 10, { materiau: "pe" }));
+  assert.ok(texte(r, /GZ 7\.1\.3\.1/, "haute"));
+  r = D.calculer(directe("erp", 21, 1, 30, 10, { materiau: "pe", pose: "enterre" }));
+  assert.ok(!texte(r, /polyéthylène/));
+});
+test("petit ERP (PE 2 § 3) et autre bâtiment non résidentiel", () => {
+  const petit = (pression, dpAdm) => { const x = directe("erp", pression, dpAdm, 60, 10); x.parametres.batiment = "erp_petit"; return x; };
+  let r = D.calculer(petit(21, 1));
+  assert.ok(texte(r, /assimilé à un logement \(PE 10 B § 1 a\)/, "info"));
+  assert.ok(!texte(r, /2,16 bar/));
+  r = D.calculer(petit(300, 5));
+  assert.ok(texte(r, /admise jusqu'à 2,16 bar/, "info"));
+  r = D.calculer(petit(2500, 50));
+  assert.ok(texte(r, /limitée à 2,16 bar/, "haute"));
+  r = D.calculer(directe("tertiaire", 600, 50, 60, 10));
+  assert.ok(texte(r, /hors ERP/, "haute") && texte(r, /jusqu'à 0,5 bar/, "info"));
+  r = D.calculer(directe("tertiaire", 21, 1, 60, 10, { materiau: "pe" }));
+  assert.ok(texte(r, /à justifier pour ce bâtiment/, "haute"));
+  const x = directe("erp", 21, 1, 60, 10); x.parametres.batiment = "hangar";
+  assert.ok(/Bâtiment inconnu/.test(D.calculer(x).erreurs[0]));
+});
+test("effet de la hauteur, NF EN 1775 § 4.5.4 : 0,123 mbar/m × (1 - d) × dénivelé", () => {
+  // Propane (d = 1,54) 9 m au-dessus de la citerne : la pression baisse de 0,123 × 0,54 × 9 mbar.
+  const etages = [{ nom: "RDC", altitude: 0 }, { nom: "R+1" }, { nom: "R+2" }, { nom: "R+3", altitude: 9 }];
+  let res = maison("gpl_propane_bp", 20); res.parametres.etages = etages; res.noeuds[1].etage = 3;
+  let r = D.calculer(res);
+  proche(r.noeuds.CH.hauteur.dp, -0.123 * 0.54 * 9, 1e-9);
+  assert.ok(r.hypotheses.some(h => /plus forte baisse de pression vaut 0,60 mbar \(Chaudière\)/.test(h)));
+  assert.ok(!r.hypotheses.some(h => /sans altitude saisie/.test(h)));
+  // Tube imposé : la perte ne change pas ; perte admise juste au-dessus, la hauteur la fait dépasser.
+  res.troncons[0].tube = r.troncons.T1.tubeId;
+  const perte = r.noeuds.CH.perte;
+  res.parametres.dpAdm = perte + 0.3;
+  r = D.calculer(res);
+  assert.ok(texte(r, /9,0 m au-dessus de Compteur, la pression y baisse de 0,60 mbar/, "moyenne"));
+  // Gaz naturel : vers le bas, densité la plus faible (0,55) ; vers le haut, la pression monte.
+  res = maison("logement_limite", 10); res.parametres.etages = [{ nom: "Sous-sol" }, { nom: "RDC" }];
+  res.noeuds[0].etage = 1; res.noeuds[1].etage = 0;
+  r = D.calculer(res);
+  proche(r.noeuds.CH.hauteur.dp, -0.123 * 0.45 * 3, 1e-9);
+  assert.ok(r.hypotheses.some(h => /3 m au-dessus du niveau inférieur pour un niveau sans altitude saisie/.test(h)));
+  res.noeuds[0].etage = 0; res.noeuds[1].etage = 1;
+  r = D.calculer(res);
+  proche(r.noeuds.CH.hauteur.dp, 0.123 * 0.31 * 3, 1e-9);
+  assert.ok(r.hypotheses.some(h => /ne fait baisser la pression d'aucun appareil/.test(h)));
+  // Niveau sans altitude : 3 m au-dessus du niveau inférieur, même sous un sous-sol à -3 m.
+  assert.deepStrictEqual(D.altitudesNiveaux([{ altitude: -3 }, { altitude: 0 }, {}, { altitude: "" }]).alt, [-3, 0, 3, 6]);
+  // Même niveau : effet non évalué, dit dans les hypothèses.
+  r = D.calculer(maison("logement_limite", 10));
+  assert.strictEqual(r.noeuds.CH.hauteur, undefined);
+  assert.ok(r.hypotheses.some(h => /n'est pas évalué/.test(h)));
 });
 test("erreurs de saisie", () => {
   let res = exempleA19(); res.parametres.gaz = "methane";
@@ -248,7 +333,7 @@ test("erreurs de saisie", () => {
 // Les pertes sont recalculées ici indépendamment du moteur, chemin par chemin.
 function alea(graine) { let s = graine; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 test("réseaux tirés au hasard : pertes recalculées chemin par chemin", () => {
-  const r0 = alea(42), casListe = ["logement_limite", "logement_dans", "collectif_local", "chaufferie_bp", "chaufferie_300", "gpl_propane_bp", "gpl_mp", "tertiaire"];
+  const r0 = alea(42), casListe = ["logement_limite", "logement_dans", "collectif_local", "chaufferie_bp", "chaufferie_300", "gpl_propane_bp", "gpl_mp", "erp", "tertiaire"];
   let verifies = 0;
   for (let k = 0; k < 400; k++) {
     const cas = casListe[Math.floor(r0() * casListe.length)];

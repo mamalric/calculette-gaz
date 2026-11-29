@@ -7,7 +7,7 @@ Vision proposée le 2026-11-29 et acceptée par Marius le même jour, avec les p
 - Une seule calculette, une seule tuile du Hub B27 (aucune carte gaz n'y est réservée dans `catalogue.js`, vérifié le 2026-11-29).
 - Le réseau calculé commence au compteur ou au poste de détente et va jusqu'aux robinets de commande des appareils : installations intérieures des logements (NF DTU 61.1 P7, § A.4) et alimentation des chaufferies et mini-chaufferies (§ A.5).
 - Le branchement et la conduite montante (§ A.3) restent de côté : le DTU dit que la méthode des installations collectives se fixe en accord avec le distributeur, et ne propose qu'une méthode indicative par abaques, valable pour les gaz naturels seulement (§ A.3.4). La calculette donne en sortie le débit en pied d'installation, à transmettre au distributeur.
-- Hors habitation (bureaux, ERP, cuisines professionnelles, chaufferies tertiaires) : même méthode de calcul (§ A.6), avec la mention "hors domaine du NF DTU 61.1" dans la note, le DTU visant les bâtiments d'habitation et leurs dépendances (§ 1 et § A.1). À confirmer après lecture des textes manquants (voir plus bas).
+- Hors habitation (bureaux, ERP, cuisines professionnelles, chaufferies tertiaires) : même méthode de calcul (§ A.6), avec la mention "hors domaine du NF DTU 61.1" dans la note, le DTU visant les bâtiments d'habitation et leurs dépendances (§ 1 et § A.1). Confirmé après lecture des textes le 2026-11-29 : aucun ne donne d'autre méthode, et l'annexe A du DTU est prise en application de la NF EN 1775, qui couvre aussi les bâtiments commerciaux et accessibles au public (voir "Hors habitation et effet de la hauteur").
 - GPL (propane, butane, en citerne ou en bouteilles) dès la version 1. Le stockage lui-même est hors des règles de dimensionnement (§ A.1).
 
 ## Textes de référence
@@ -15,7 +15,10 @@ Vision proposée le 2026-11-29 et acceptée par Marius le même jour, avec les p
 - NF DTU 61.1 P7 (décembre 2008), Règles de calcul, annexe A (normative) : texte de calcul. Prise en application de la NF EN 1775 (§ 4.4.1 : pression à l'entrée des appareils compatible avec un fonctionnement sûr ; débit maximal de calcul pas forcément égal à la somme des débits unitaires). Trois méthodes admises : formules (§ A.6), abaques, tableaux. La calculette applique les formules.
 - NF DTU 61.1 P1 (août 2006), Terminologie, § 3.2 : caractéristiques des gaz (pouvoirs calorifiques, densités).
 - Arrêté du 23 février 2018 modifié, installations de gaz des bâtiments d'habitation, art. 10.1 : pressions maximales et interdictions. Son art. 5 donne présomption de conformité aux solutions des guides approuvés (annexe 1 : guide général IG et guides thématiques du CNPG).
-- À télécharger avant de coder la partie concernée : NF EN 1775 (Batipédia), règlement de sécurité ERP section GZ (Batipédia), guide IG "Installations de gaz" du CNPG (libre d'accès, adresse donnée à l'annexe 1 de l'arrêté). Absents de la bibliothèque le 2026-11-29.
+- NF EN 1775 (octobre 2007), tuyauterie de gaz des bâtiments jusqu'à 5 bar : domaine (§ 1.1 : bâtiments résidentiels, commerciaux et accessibles au public jusqu'à 5 bar, installations industrielles jusqu'à 0,5 bar), exigences de dimensionnement (§ 4.5). Téléchargée et lue le 2026-11-29.
+- Règlement de sécurité contre les risques d'incendie et de panique dans les ERP (arrêté du 25 juin 1980 modifié) : chapitre GZ dans sa rédaction de l'arrêté du 23 février 2025 (GZ 3 : guides approuvés ; GZ 5 § 4 : 4 bar, dispositions complémentaires au-delà de 400 mbar), articles PE 2 § 3 et PE 10 B dans leur rédaction de l'arrêté du 1er décembre 2025 (petits établissements de 5e catégorie). Téléchargés et lus le 2026-11-29.
+- Guide CNPG IG ERP, installations de gaz dans les ERP, édition 1 (janvier 2026), approuvé au titre de GZ 3, téléchargé sur le site du CNPG le 2026-11-29 avec l'accord de Marius : pas de méthode de dimensionnement ; règles reprises par l'outil aux GZ 5.4.2, 7.1.3.1, 7.1.3.4 et 7.2.1.
+- Non lu : le guide IG du CNPG pour l'habitation (annexe 1 de l'arrêté de 2018), qui ne sert pas au calcul des sections.
 
 ## Ce que le moteur applique
 
@@ -67,6 +70,14 @@ Vision proposée le 2026-11-29 et acceptée par Marius le même jour, avec les p
 - Formule et abaque ne donnent pas toujours le même calibre. Dans l'exemple des figures A.19 et A.20, le tronçon BD (chaudière de 34 kW, 13 m jusqu'au compteur) est en calibre 25 par l'abaque de la figure A.16, en calibre 20 par la formule du § A.6 (0,75 mbar pour 1 mbar admis). Relevé point par point, l'abaque correspond à la formule avec le diamètre du calibre pour les calibres 8 à 12 et 25 à 40, mais à environ 14 mm pour le calibre 15 et 18,4 mm pour le calibre 20 : il est plus prudent sur ces deux calibres. Les deux méthodes sont admises par le DTU (§ A.4.1) ; la calculette applique la formule seule, décision confirmée par Marius le 2026-11-29 après ce constat, et la note le dit dans ses hypothèses. Les autres exemples chiffrés du DTU (figure A.18, § A.5.1.5) sont retrouvés à l'identique.
 - Capacité tampon : le DTU lit le volume des tubes au tableau A.18 (0,66 l/m en acier calibre 25) ; la calculette le calcule avec le diamètre intérieur du tube retenu (6,65 l pour 10 m d'acier 33,7 × 2,3, contre 6,6 l dans l'exemple du § A.5.1.5).
 
+## Hors habitation et effet de la hauteur (2026-11-30)
+
+- Bâtiment au choix : habitation individuelle ou collective, petit ERP de 5e catégorie (PE 2 § 3), ERP, autre bâtiment non résidentiel. Hors habitation, la méthode du DTU s'applique par extension ; la mention est une information en ERP (le calcul répond à la NF EN 1775, § 4.5.1, en vérifiant la pression de chaque appareil), une alerte haute pour un autre bâtiment non résidentiel, dont la réglementation n'est pas contrôlée.
+- Petit ERP : arrêté de 2018 (titres I à VII), l'établissement étant assimilé à un logement (PE 10 B § 1 a) ; 2,16 bar au plus à l'intérieur s'il est alimenté directement depuis l'extérieur, au lieu des 50 mbar des logements des immeubles collectifs.
+- ERP : 4 bar au plus à l'intérieur hors poste de détente, dispositions complémentaires au-delà de 400 mbar (GZ 5 § 4) ; coupure automatique au-delà de 400 mbar quand la canalisation chemine dans le bâtiment avant les locaux d'utilisation, sauf bouteilles (GZ 5.4.2) ; polyéthylène seulement enterré hors des bâtiments, remontée protégée de 2 m au plus en façade (GZ 7.1.3.1) ; cuivre limité à 28 mm de diamètre extérieur au-delà de 400 mbar (GZ 7.1.3.4) ; diamètre intérieur au plus de 108, 70 ou 37 mm selon la pression pour une canalisation intérieure avant les locaux d'utilisation, sauf alimentation exclusive d'un local de production d'énergie de plus de 70 kW (GZ 7.2.1). Ce dernier contrôle est un point d'attention : l'outil ne sait pas si le tronçon est avant ou dans le local d'utilisation.
+- Effet de la hauteur (NF EN 1775, § 4.5.4, formule de la note : 0,123 mbar/m × (1 - d) × dénivelé) : non compté dans les pertes, comme dans la méthode du § A.4, mais contrôlé à part entre l'origine de la zone et chaque appareil, avec l'altitude des niveaux du synoptique (3 m au-dessus du niveau inférieur si elle manque) et la densité du NF DTU 61.1 P1, § 3.2, prise au plus défavorable (gaz H de 0,55 à 0,69, gaz L de 0,61 à 0,68, propane 1,54, butane 2,07, airs propanés 1,14 et 1,30, air butané 1,20). Un appareil passe en point d'attention quand la hauteur lui ferait dépasser la perte admise. Le gaz naturel gagne de la pression en montant et en perd en descendant ; les GPL l'inverse.
+- Vitesse : la NF EN 1775 (§ 4.5.2) ne la chiffre pas ; le repère de 20 m/s de la figure A.24 reste signalé.
+
 ## Reprise de la Calculette Eau froide
 
 - Synoptique de saisie (même composant, tracé à angle droit de nœud à nœud, couleurs par paramètre), avec des nœuds propres au gaz : compteur, poste de détente (qui change le régime de pression en aval), robinet de coupure, appareils en vignettes (chaudière, cuisinière, table de cuisson, chauffe-eau, chauffe-bains, générateur d'air chaud, appareils de cuisine professionnelle).
@@ -78,7 +89,7 @@ Vision proposée le 2026-11-29 et acceptée par Marius le même jour, avec les p
 
 1. Une seule calculette et une tuile du Hub : réseau en aval du compteur ou du poste de détente ; branchement et conduite montante mis de côté.
 2. Calcul par les formules de Reynouard du § A.6, pas par lecture des abaques.
-3. Hors habitation : même méthode, avec la mention "hors domaine", après lecture des textes GZ, NF EN 1775 et IG.
+3. Hors habitation : même méthode, avec la mention "hors domaine" ; textes GZ, PE, NF EN 1775 et guide IG ERP lus le 2026-11-29, contrôles ajoutés le 2026-11-30.
 4. GPL dès la version 1.
 5. Simultanéité hors logement : une case "fonctionne en même temps" par appareil, cochée par défaut.
 6. Matériaux : acier, cuivre, PE enterré (tableau A.2) ; d'autres tubes (multicouche, inox onduleux) seulement après lecture de leurs avis techniques.
