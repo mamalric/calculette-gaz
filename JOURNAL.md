@@ -11,6 +11,9 @@
 - Vérifié en ligne : la page s'ouvre sans erreur, `llms.txt`, `b27-outil.json` et `src/api_ia.js` répondent, `B27.charger(B27.exemple())` rend le verdict conforme (50,5 kW), la note se produit (14 titres au sommaire).
 - Reste : tuile du Hub B27, après la bêta.
 
+## 2026-11-29 (identifiant)
+- `id` validé par Marius : `2026-11-29-calculette-gaz`, écrit dans `FICHE.md`. Il ne change plus, même si le dossier est renommé ou déplacé.
+
 ## 2026-11-29 (pilotage par une IA)
 - Convention `b27-outil 1` de la Calculette Eau froide (`docs/pilotage-ia.md` de l'Eau froide) reprise et adaptée, sans toucher aux fichiers communs des outils B27 : la convention prévoit de sortir la partie générique dans ces fichiers quand une deuxième calculette l'adopte, ce qui demande l'accord de Marius.
 - `src/api_ia.js` : schéma JSON du réseau (énumérations tirées du moteur : cas, gaz, matériaux, appareils, accessoires), complétion depuis le cas d'installation avec la liste des valeurs prises (completions), refus motivé des valeurs inconnues avec les valeurs admises, résumé pour un agent (conforme, verdict, points d'alimentation et compteur, capacité tampon, zones, tronçons, appareils et détendeurs, point critique, alertes, hypothèses). Un gaz autre que celui du cas reçoit la pression proposée pour ce gaz, et la perte admise reprise du cas est signalée.
