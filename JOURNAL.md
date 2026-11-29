@@ -2,6 +2,10 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-11-29 (carte du Hub)
+- À la demande de Marius, qui ne pouvait pas utiliser la calculette sans elle, carte posée sur le Hub B27 sans attendre la fin de la bêta : "Dimensionnement Conduites de gaz", statut bêta, rayon plomberie, icône flamme, vers https://mamalric.github.io/calculette-gaz/ (dépôt `b27-hub`, commit eb865c4, poussé sur `dev` et `main`, journal du Hub tenu).
+- Carte du parcours : tuile Hub B27 mise à jour (elle reste hors de l'app).
+
 ## 2026-11-29 (dépôt)
 - À la demande de Marius, dépôt public `mamalric/calculette-gaz` créé sur le modèle de celui de l'Eau froide : premier commit sur `main`, branche `dev` pour la suite. Ajouts pour le dépôt : `README.md` court, `.nojekyll`, `*.bak` dans `.gitignore` (sauvegarde de la carte).
 - GitHub Pages n'est pas activé : le site reste à publier, avec l'accord de Marius.

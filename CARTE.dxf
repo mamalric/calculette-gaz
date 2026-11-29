@@ -1933,7 +1933,7 @@ AcDbText
  40
 9.36
   1
-D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; moteur, interface, note et pilotage par une IA codés ; site publié le 2026-11-29.
+D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; étapes codées ; site et carte du Hub publiés le 2026-11-29.
   7
 CARTE_NORMAL
  11
@@ -16997,7 +16997,7 @@ C-2B1D24
 100
 AcDbText
  10
-156.73497907949792
+119.98309623430964
  20
 -921.6821338912133
  30
@@ -17005,7 +17005,7 @@ AcDbText
  40
 8.28
   1
-une tuile, à créer
+carte en bêta, rayon plomberie
   7
 CARTE_NORMAL
  72
@@ -17033,7 +17033,7 @@ C-5A4A52
 100
 AcDbText
  10
-128.71723849372384
+149.92836820083681
  20
 -935.6986715481172
  30
@@ -17041,7 +17041,7 @@ AcDbText
  40
 7.92
   1
-site publié, tuile après la bêta
+posée le 2026-11-29
   7
 CARTE_ITALIQUE
  72

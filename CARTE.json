@@ -3,7 +3,7 @@
  "titre": "Calculette Gaz : le parcours de l'utilisateur",
  "sous_titre": [
   "Version 1, validée le 2026-11-29",
-  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; moteur, interface, note et pilotage par une IA codés ; site publié le 2026-11-29."
+  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; étapes codées ; site et carte du Hub publiés le 2026-11-29."
  ],
  "titre_pos": [
   40.0,
@@ -223,9 +223,9 @@
    "etat": "hors_app",
    "titre": "Hub B27",
    "texte": [
-    "une tuile, à créer"
+    "carte en bêta, rayon plomberie"
    ],
-   "note": "site publié, tuile après la bêta"
+   "note": "posée le 2026-11-29"
   },
   {
    "id": "s3",
