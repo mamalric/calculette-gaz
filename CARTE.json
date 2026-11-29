@@ -3,7 +3,7 @@
  "titre": "Calculette Gaz : le parcours de l'utilisateur",
  "sous_titre": [
   "Version 1, validée le 2026-11-29",
-  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; moteur, interface, note et pilotage par une IA codés, vérifiés dans le navigateur."
+  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; moteur, interface, note et pilotage par une IA codés ; site publié le 2026-11-29."
  ],
  "titre_pos": [
   40.0,
@@ -225,7 +225,7 @@
    "texte": [
     "une tuile, à créer"
    ],
-   "note": "après la bêta"
+   "note": "site publié, tuile après la bêta"
   },
   {
    "id": "s3",
