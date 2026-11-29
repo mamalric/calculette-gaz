@@ -11,7 +11,7 @@
 - Note : textes de référence et encadré "Domaine" selon le bâtiment, À propos en version 2. Note imprimée en PDF par Edge sans tête et relue page par page (exemple, chaufferie, ERP) : 8 pages, page de garde, sommaire concordant, en-têtes et pieds "Page x sur 8" justes ; seul défaut, une légende de tableau rejetée seule en haut de page, corrigé dans `src/note_b27.js` (copie locale ; les copies des calculettes Eau froide, Eau usée, Eaux pluviales et Chauffage et eau glacée n'ont pas cette règle, leur impression n'a pas été vérifiée). Banc d'impression `tests/imprimer_note.html`.
 - Tests : 17 pour le moteur, 11 pour le pilotage, tous réussis ; `b27-outil.json` régénéré. Vérifié dans le navigateur : liste des bâtiments, altitude modifiable avec recalcul et bandes du synoptique à jour, alertes et pastilles.
 - Carte : tuiles Cas d'installation, Pressions aux appareils et Alertes mises à jour, décision 3 complétée ; elles restent en cours jusqu'à l'essai de Marius.
-- Commit sur `dev`, non poussé.
+- Commit c3a6840 sur `dev`. À la demande de Marius, `dev` poussé et `main` avancé sur `dev` (avance rapide) : version 2 en ligne, vérifiée sur https://mamalric.github.io/calculette-gaz/ (scripts à jour, cinq bâtiments proposés, calcul ERP sur deux niveaux avec effet de la hauteur, `b27-outil.json` à jour).
 
 ## 2026-11-29 (carte du Hub)
 - À la demande de Marius, qui ne pouvait pas utiliser la calculette sans elle, carte posée sur le Hub B27 sans attendre la fin de la bêta : "Dimensionnement Conduites de gaz", statut bêta, rayon plomberie, icône flamme, vers https://mamalric.github.io/calculette-gaz/ (dépôt `b27-hub`, commit eb865c4, poussé sur `dev` et `main`, journal du Hub tenu).
