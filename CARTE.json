@@ -1,0 +1,450 @@
+{
+ "format": "carte-projet 1",
+ "titre": "Calculette Gaz : le parcours de l'utilisateur",
+ "sous_titre": [
+  "Version 1, validée le 2026-11-29",
+  "D'après la vision acceptée par Marius le 2026-11-29 (docs/cahier-des-charges.md) ; moteur, interface, note et pilotage par une IA codés, vérifiés dans le navigateur."
+ ],
+ "titre_pos": [
+  40.0,
+  25.0
+ ],
+ "legende": {
+  "x": 1080.0,
+  "y": 20.0,
+  "l": 700.0,
+  "h": 100.0
+ },
+ "zones": [
+  {
+   "id": "z1",
+   "titre": "Saisie : le réseau en aval du compteur ou du poste de détente",
+   "x": 40.0,
+   "y": 140.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z2",
+   "titre": "Calcul : NF DTU 61.1 P7",
+   "x": 40.0,
+   "y": 480.0,
+   "l": 1740.0,
+   "h": 300.0
+  },
+  {
+   "id": "z3",
+   "titre": "Ce que l'outil rend",
+   "x": 40.0,
+   "y": 820.0,
+   "l": 1740.0,
+   "h": 180.0
+  },
+  {
+   "id": "zp",
+   "titre": "Mis de côté pour l'instant",
+   "x": 40.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 200.0
+  },
+  {
+   "id": "zq",
+   "titre": "Décisions du 2026-11-29",
+   "x": 930.0,
+   "y": 1040.0,
+   "l": 850.0,
+   "h": 200.0
+  }
+ ],
+ "tuiles": [
+  {
+   "id": "e0",
+   "x": 80.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Plans et programme",
+   "texte": [
+    "appareils, puissances, place du compteur"
+   ],
+   "note": ""
+  },
+  {
+   "id": "e1",
+   "x": 380.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Cas d'installation",
+   "texte": [
+    "logement, chaufferie, GPL, hors DTU"
+   ],
+   "note": "onglet Projet, 11 cas proposés"
+  },
+  {
+   "id": "e2",
+   "x": 680.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Gaz et pression",
+   "texte": [
+    "G20, G25, propane, butane ; PCS"
+   ],
+   "note": "tableaux A.1 et A.19, PCS modifiable"
+  },
+  {
+   "id": "e3",
+   "x": 980.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Appareils",
+   "texte": [
+    "forfait du tableau A.9 ou débit du fabricant"
+   ],
+   "note": "en vignettes, case simultané hors logement"
+  },
+  {
+   "id": "e4",
+   "x": 1280.0,
+   "y": 200.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Tronçons",
+   "texte": [
+    "longueur, acier, cuivre ou PE enterré, singularités"
+   ],
+   "note": "accessoires du tableau A.20 au tronçon"
+  },
+  {
+   "id": "e5",
+   "x": 980.0,
+   "y": 320.0,
+   "l": 540.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Synoptique de saisie",
+   "texte": [
+    "repris de l'Eau froide : compteur, poste de détente, robinet de coupure, appareils ; tracé à angle droit"
+   ],
+   "note": "codé ; robinet compté en accessoire, pas dessiné"
+  },
+  {
+   "id": "c1",
+   "x": 80.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Débits",
+   "texte": [
+    "tableau A.8 en logement, appareils simultanés ailleurs"
+   ],
+   "note": "moteur codé et testé le 2026-11-29"
+  },
+  {
+   "id": "c2",
+   "x": 380.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Pertes de charge",
+   "texte": [
+    "Reynouard § A.6.1, basse et moyenne pression"
+   ],
+   "note": "moteur codé et testé le 2026-11-29"
+  },
+  {
+   "id": "c3",
+   "x": 680.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Calibres",
+   "texte": [
+    "tableau A.2, sur la longueur du chemin"
+   ],
+   "note": "formule seule, écart abaque A.16 signalé"
+  },
+  {
+   "id": "c4",
+   "x": 980.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Pressions aux appareils",
+   "texte": [
+    "plage du tableau A.1, perte admissible"
+   ],
+   "note": "moteur codé et testé le 2026-11-29"
+  },
+  {
+   "id": "c5",
+   "x": 1280.0,
+   "y": 540.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Alertes",
+   "texte": [
+    "arrêté de 2018 art. 10.1, § A.4.2, Q/D, hors domaine"
+   ],
+   "note": "moteur codé et testé le 2026-11-29"
+  },
+  {
+   "id": "c6",
+   "x": 680.0,
+   "y": 660.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Compteur et capacité tampon",
+   "texte": [
+    "tableaux A.6, A.12 et A.18"
+   ],
+   "note": "moteur codé et testé le 2026-11-29"
+  },
+  {
+   "id": "s0",
+   "x": 80.0,
+   "y": 880.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "hors_app",
+   "titre": "Hub B27",
+   "texte": [
+    "une tuile, à créer"
+   ],
+   "note": "après la bêta"
+  },
+  {
+   "id": "s3",
+   "x": 380.0,
+   "y": 880.0,
+   "l": 300.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Pilotage par une IA",
+   "texte": [
+    "convention b27-outil 1, outils gaz_"
+   ],
+   "note": "codé, vérifié le 2026-11-29 ; WebMCP simulé"
+  },
+  {
+   "id": "s1",
+   "x": 1540.0,
+   "y": 880.0,
+   "l": 230.0,
+   "h": 80.0,
+   "etat": "en_cours",
+   "titre": "Note de calcul",
+   "texte": [
+    "imprimable, charte B27, sources"
+   ],
+   "note": "codée, vérifiée le 2026-11-29"
+  },
+  {
+   "id": "p1",
+   "x": 80.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Branchement et conduite montante",
+   "texte": [
+    "abaques § A.3.4, avec le distributeur"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p2",
+   "x": 380.0,
+   "y": 1100.0,
+   "l": 240.0,
+   "h": 80.0,
+   "etat": "de_cote",
+   "titre": "Autres tubes",
+   "texte": [
+    "multicouche, inox onduleux : avis techniques à lire"
+   ],
+   "note": ""
+  }
+ ],
+ "textes": [
+  {
+   "id": "q1",
+   "x": 955.0,
+   "y": 1085.0,
+   "l": 800.0,
+   "h": 150.0,
+   "lignes": [
+    "1. Une calculette, une tuile du Hub : réseau en aval du compteur ou du poste de détente.",
+    "2. Calcul par les formules de Reynouard (§ A.6), pas par lecture des abaques.",
+    "3. Hors habitation : même méthode, mention \"hors domaine\", après lecture de GZ, NF EN 1775 et IG.",
+    "4. GPL dès la version 1.",
+    "5. Simultanéité hors logement : une case par appareil, cochée par défaut.",
+    "6. Matériaux : acier, cuivre, PE enterré (tableau A.2).",
+    "7. Écart avec l'abaque A.16 aux calibres 15 et 20 : formule seule, écart signalé dans la note.",
+    "Ouvert : une affaire gaz déjà calculée pour recaler l'outil ?"
+   ],
+   "italique": false
+  }
+ ],
+ "liens": [
+  {
+   "de": "e0",
+   "vers": "e1",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e1",
+   "vers": "e2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e2",
+   "vers": "e3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e3",
+   "vers": "e4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e0",
+   "vers": "e5",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     200.0,
+     360.0
+    ]
+   ]
+  },
+  {
+   "de": "e5",
+   "vers": "e3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e5",
+   "vers": "e4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "e5",
+   "vers": "c1",
+   "libelle": "réseau saisi",
+   "pointille": false,
+   "points": [
+    [
+     1250.0,
+     460.0
+    ],
+    [
+     300.0,
+     460.0
+    ]
+   ]
+  },
+  {
+   "de": "c1",
+   "vers": "c2",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c2",
+   "vers": "c3",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c3",
+   "vers": "c4",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c4",
+   "vers": "c5",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c3",
+   "vers": "c6",
+   "libelle": "",
+   "pointille": false,
+   "points": []
+  },
+  {
+   "de": "c5",
+   "vers": "s1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1700.0,
+     580.0
+    ]
+   ]
+  },
+  {
+   "de": "c6",
+   "vers": "s1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     1610.0,
+     700.0
+    ]
+   ]
+  },
+  {
+   "de": "s3",
+   "vers": "s1",
+   "libelle": "",
+   "pointille": false,
+   "points": [
+    [
+     530.0,
+     990.0
+    ],
+    [
+     1655.0,
+     990.0
+    ]
+   ]
+  }
+ ]
+}

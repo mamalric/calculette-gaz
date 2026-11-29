@@ -1,0 +1,845 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-gaz",
+ "nom": "Calculette Gaz",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-gaz/",
+ "description": "Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits (tableaux A.8 et A.9), pertes de charge par les formules de Reynouard (§ A.6.1) en basse et moyenne pression, calibres du tableau A.2, pressions aux appareils (tableau A.1), compteur (tableau A.6), capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié. Gaz naturel H et L, propane, butane, airs propanés et butané.",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note.",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-gaz/index.html",
+   "titre": "Dimensionnement des conduites de gaz",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, calcul et résumé"
+  },
+  {
+   "fichier": "src/dtu611.js",
+   "global": "DTU611",
+   "node": "require('./src/dtu611.js')",
+   "role": "moteur NF DTU 61.1 P7, annexe A"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "gaz_catalogue",
+   "title": "Catalogue : cas, gaz, appareils, tubes et accessoires",
+   "description": "Rend les cas d'installation et leurs paramètres, les gaz (densité fictive du tableau A.19, PCS, plage des appareils du tableau A.1), les appareils du tableau A.9, les tubes du tableau A.2 par matériau et les accessoires du tableau A.20 du NF DTU 61.1 P7. À lire avant de saisir un réseau.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_exemple",
+   "title": "Exemple de réseau de gaz",
+   "description": "Rend le réseau de la maison des figures A.19 et A.20 du NF DTU 61.1 P7 au format attendu par gaz_calculer : modèle à recopier.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_calculer",
+   "title": "Calculer les conduites de gaz (NF DTU 61.1 P7)",
+   "description": "Dimensionne les conduites de gaz en aval du compteur, du poste ou du détendeur selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, plus petit tube du tableau A.2 qui tient la perte admise, pertes de charge de Reynouard, pressions à l'entrée des appareils (tableau A.1), compteur, capacité tampon, alertes de l'arrêté du 23 février 2018 modifié. Rend conforme, verdict, alertes citées, hypothèses et valeurs prises par défaut. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau de gaz ramifié (arbre) : un ou plusieurs points d'alimentation (type source : compteur, poste de livraison ou citerne), des nœuds de dérivation, des postes de détente (type detente, qui fixent la pression de la zone en aval) et des appareils en bout de ligne, reliés par des tronçons. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet. Le cas d'installation fixe le gaz, la pression à l'origine, la perte admise, l'usage, le bâtiment, les singularités et le matériau ; chaque valeur donnée ici remplace celle du cas, chaque valeur absente prend celle du cas (listée dans completions).",
+        "properties": {
+         "cas": {
+          "type": "string",
+          "enum": [
+           "logement_limite",
+           "logement_dans",
+           "collectif_gaine",
+           "collectif_local",
+           "collectif_coursive",
+           "chaufferie_bp",
+           "chaufferie_300",
+           "gpl_propane_bp",
+           "gpl_butane_bp",
+           "gpl_mp",
+           "tertiaire"
+          ],
+          "default": "logement_limite",
+          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; tertiaire (Bâtiment non résidentiel (hors domaine du DTU), § A.6 par extension)."
+         },
+         "gaz": {
+          "type": "string",
+          "enum": [
+           "H",
+           "L",
+           "propane",
+           "butane",
+           "AP75",
+           "AP157",
+           "AB73"
+          ],
+          "description": "Gaz distribué : H (Gaz naturel H (G20)), L (Gaz naturel L (G25)), propane (Propane commercial (G31)), butane (Butane commercial (G30)), AP75 (Air propané 7,5 kWh/m³(n)), AP157 (Air propané 15,7 kWh/m³(n)), AB73 (Air butané 7,3 kWh/m³(n)). Densité fictive du tableau A.19, plage des appareils du tableau A.1."
+         },
+         "pcs": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Pouvoir calorifique supérieur en kWh/m³(n), donné par le distributeur ; absent : valeur du NF DTU 61.1 P1, § 3.2."
+         },
+         "pression": {
+          "type": "number",
+          "description": "Pression effective à l'origine du réseau (sortie du compteur ou du poste), en mbar. Au-delà de 50 mbar, calcul en moyenne pression (NF DTU 61.1 P1, § 3.72)."
+         },
+         "dpAdm": {
+          "type": "number",
+          "description": "Perte de charge admise entre l'origine et chaque appareil, en mbar : tableau A.7 après compteur (0,5 ou 1), 1 ou 5 en chaufferie (figures A.22 et A.24), 5 % de la pression en GPL (§ A.4.1.2), 100 sous 500 mbar (§ A.4.2.2)."
+         },
+         "usage": {
+          "type": "string",
+          "enum": [
+           "logement",
+           "chaufferie",
+           "tertiaire"
+          ],
+          "description": "logement : débits du tableau A.8 ; chaufferie : somme des appareils simultanés (§ A.5.1.2) et capacité tampon ; tertiaire : hors domaine du DTU, même règle que la chaufferie, signalé en alerte."
+         },
+         "batiment": {
+          "type": "string",
+          "enum": [
+           "individuel",
+           "collectif",
+           "autre"
+          ],
+          "description": "Pour les contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; autre : non résidentiel, hors domaine."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "cuivre",
+           "acier",
+           "acier_mince",
+           "pe"
+          ],
+          "description": "Matériau par défaut des tronçons (tableau A.2) : cuivre (Cuivre NF EN 1057), acier (Acier NF EN 10255 série moyenne), acier_mince (Acier NF EN 10216-1 ou NF EN 10217-1), pe (Polyéthylène NF EN 1555-2, enterré seulement)."
+         },
+         "singulieres": {
+          "type": "string",
+          "enum": [
+           "forfait",
+           "tableau",
+           "gpl1m"
+          ],
+          "description": "forfait : longueur majorée de parametres.forfait % (§ A.6.2) ; tableau : accessoires de chaque tronçon en longueurs équivalentes (tableau A.20) ; gpl1m : 1 m par coude ou robinet (§ A.4.1.2)."
+         },
+         "forfait": {
+          "type": "number",
+          "default": 20,
+          "description": "Majoration forfaitaire des longueurs, en % (20 % au § A.6.2)."
+         },
+         "propaneRaccordable": {
+          "type": "boolean",
+          "default": false,
+          "description": "Propane susceptible d'être raccordé plus tard au réseau de gaz naturel : à calculer en gaz H (§ A.4.1, note 2), signalé en alerte."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut, pour le dessin seulement (la hauteur n'entre pas dans le calcul) ; l'indice sert de champ etage aux nœuds.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number"
+            }
+           }
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "detente",
+            "appareil"
+           ],
+           "description": "source : compteur, poste de livraison ou citerne ; noeud : dérivation ; detente : poste de détente ; appareil : appareil à gaz, toujours en bout de ligne."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "pression": {
+           "type": "number",
+           "description": "Source : pression à l'origine propre à ce point, en mbar (sinon parametres.pression). Detente : pression aval, en mbar."
+          },
+          "dpAdm": {
+           "type": "number",
+           "description": "Source ou detente : perte de charge admise dans la zone qui part de ce point, en mbar (source : sinon parametres.dpAdm ; detente : 1 mbar par défaut)."
+          },
+          "qnPoste": {
+           "type": "number",
+           "description": "Source, en chaufferie : débit nominal du poste de livraison en m³/h, pour la capacité tampon (tableaux A.12 et A.16)."
+          },
+          "lNourrice": {
+           "type": "number",
+           "default": 1,
+           "description": "Source, en chaufferie : longueur de la nourrice qui compléterait la capacité tampon, en m."
+          },
+          "categorie": {
+           "type": "string",
+           "enum": [
+            "cuisson",
+            "chauffe_eau",
+            "chauffe_bains_17",
+            "chauffe_bains_23",
+            "chauffe_bains_28",
+            "accu_normal",
+            "accu_rapide",
+            "chauffage",
+            "fabricant"
+           ],
+           "description": "Appareil : cuisson (Cuisson, 9 kW) ; chauffe_eau (Chauffe-eau 8,72 kW, 12 kW) ; chauffe_bains_17 (Chauffe-bains 17 kW, 23 kW) ; chauffe_bains_23 (Chauffe-bains 23 kW, 30 kW) ; chauffe_bains_28 (Chauffe-bains 28 kW, 37 kW) ; accu_normal (Accumulateur, chauffe normale, 2 kW) ; accu_rapide (Accumulateur, chauffe rapide, 6 kW) ; chauffage (Chauffage (selon la puissance nominale), 1,3 kW par kW de puissance nominale) ; fabricant (Débit calorifique du fabricant (PCS), donner debit). Forfaits du tableau A.9."
+          },
+          "puissance": {
+           "type": "number",
+           "description": "Appareil de catégorie chauffage : puissance nominale en kW."
+          },
+          "debit": {
+           "type": "number",
+           "description": "Appareil de catégorie fabricant : débit calorifique rapporté au PCS, en kW (donnée du fabricant)."
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Appareil : nombre d'appareils identiques desservis depuis ce point."
+          },
+          "simultane": {
+           "type": "boolean",
+           "default": true,
+           "description": "Appareil, hors logement : fonctionne en même temps que les autres (§ A.5.1.2) ; false pour un appareil de secours."
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud amont (côté alimentation)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud aval."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur réelle en m."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "cuivre",
+            "acier",
+            "acier_mince",
+            "pe"
+           ],
+           "description": "Matériau propre au tronçon (sinon parametres.materiau)."
+          },
+          "pose": {
+           "type": "string",
+           "enum": [
+            "interieur",
+            "exterieur",
+            "enterre"
+           ],
+           "default": "interieur",
+           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2)."
+          },
+          "tube": {
+           "type": "string",
+           "description": "Tube imposé, par son identifiant \"diamètre extérieur x épaisseur\" en mm du catalogue du matériau (gaz_catalogue), par exemple \"22x1\" en cuivre ; absent : le plus petit tube qui tient la perte admise."
+          },
+          "accessoires": {
+           "type": "object",
+           "description": "Avec singulieres = tableau ou gpl1m : nombre de chaque accessoire sur le tronçon.",
+           "properties": {
+            "coude45": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 45° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "coude90": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 90° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "coude180": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 180° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "te": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Té à 90° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "elargissement": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Élargissement profilé : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "retrecissement": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Rétrécissement profilé : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "prise": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Prise de branchement direct : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "robinetClapet": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Robinet à clapet : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            },
+            "robinetPapillon": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Robinet papillon : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            },
+            "vanne": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Vanne à passage direct : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            }
+           },
+           "additionalProperties": false
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_lire",
+   "title": "Lire le réseau de la page",
+   "description": "Rend le réseau de gaz affiché dans la page (celui que l'utilisateur a saisi) et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_charger",
+   "title": "Charger un réseau dans la page",
+   "description": "Remplace le réseau de la page par celui donné, dispose le synoptique s'il n'a pas de coordonnées, recalcule et rend le résumé. Le réseau remplacé reste récupérable par gaz_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "reseau"
+    ],
+    "properties": {
+     "reseau": {
+      "type": "object",
+      "description": "Réseau de gaz ramifié (arbre) : un ou plusieurs points d'alimentation (type source : compteur, poste de livraison ou citerne), des nœuds de dérivation, des postes de détente (type detente, qui fixent la pression de la zone en aval) et des appareils en bout de ligne, reliés par des tronçons. Les coordonnées x et y sont facultatives : la page dispose le synoptique elle-même.",
+      "required": [
+       "noeuds",
+       "troncons"
+      ],
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'affaire."
+       },
+       "parametres": {
+        "type": "object",
+        "description": "Paramètres du projet. Le cas d'installation fixe le gaz, la pression à l'origine, la perte admise, l'usage, le bâtiment, les singularités et le matériau ; chaque valeur donnée ici remplace celle du cas, chaque valeur absente prend celle du cas (listée dans completions).",
+        "properties": {
+         "cas": {
+          "type": "string",
+          "enum": [
+           "logement_limite",
+           "logement_dans",
+           "collectif_gaine",
+           "collectif_local",
+           "collectif_coursive",
+           "chaufferie_bp",
+           "chaufferie_300",
+           "gpl_propane_bp",
+           "gpl_butane_bp",
+           "gpl_mp",
+           "tertiaire"
+          ],
+          "default": "logement_limite",
+          "description": "Cas d'installation : logement_limite (Maison, compteur en limite de propriété, tableau A.7) ; logement_dans (Maison, compteur dans le logement, tableau A.7) ; collectif_gaine (Logement en immeuble collectif, compteur en gaine, tableau A.7) ; collectif_local (Logement en immeuble collectif, compteur en local technique, tableau A.7) ; collectif_coursive (Logement en immeuble collectif, compteur en coursive ou dans le logement, tableau A.7) ; chaufferie_bp (Chaufferie ou mini-chaufferie, basse pression 21 mbar, § A.5.1, figure A.22) ; chaufferie_300 (Chaufferie ou mini-chaufferie, moyenne pression 300 mbar, § A.5.2, figure A.24) ; gpl_propane_bp (Propane, basse pression 37 mbar, § A.4.1.2) ; gpl_butane_bp (Butane, basse pression 28 mbar, § A.4.1.2) ; gpl_mp (Propane, moyenne pression 500 mbar, § A.4.2.2) ; tertiaire (Bâtiment non résidentiel (hors domaine du DTU), § A.6 par extension)."
+         },
+         "gaz": {
+          "type": "string",
+          "enum": [
+           "H",
+           "L",
+           "propane",
+           "butane",
+           "AP75",
+           "AP157",
+           "AB73"
+          ],
+          "description": "Gaz distribué : H (Gaz naturel H (G20)), L (Gaz naturel L (G25)), propane (Propane commercial (G31)), butane (Butane commercial (G30)), AP75 (Air propané 7,5 kWh/m³(n)), AP157 (Air propané 15,7 kWh/m³(n)), AB73 (Air butané 7,3 kWh/m³(n)). Densité fictive du tableau A.19, plage des appareils du tableau A.1."
+         },
+         "pcs": {
+          "type": [
+           "number",
+           "null"
+          ],
+          "description": "Pouvoir calorifique supérieur en kWh/m³(n), donné par le distributeur ; absent : valeur du NF DTU 61.1 P1, § 3.2."
+         },
+         "pression": {
+          "type": "number",
+          "description": "Pression effective à l'origine du réseau (sortie du compteur ou du poste), en mbar. Au-delà de 50 mbar, calcul en moyenne pression (NF DTU 61.1 P1, § 3.72)."
+         },
+         "dpAdm": {
+          "type": "number",
+          "description": "Perte de charge admise entre l'origine et chaque appareil, en mbar : tableau A.7 après compteur (0,5 ou 1), 1 ou 5 en chaufferie (figures A.22 et A.24), 5 % de la pression en GPL (§ A.4.1.2), 100 sous 500 mbar (§ A.4.2.2)."
+         },
+         "usage": {
+          "type": "string",
+          "enum": [
+           "logement",
+           "chaufferie",
+           "tertiaire"
+          ],
+          "description": "logement : débits du tableau A.8 ; chaufferie : somme des appareils simultanés (§ A.5.1.2) et capacité tampon ; tertiaire : hors domaine du DTU, même règle que la chaufferie, signalé en alerte."
+         },
+         "batiment": {
+          "type": "string",
+          "enum": [
+           "individuel",
+           "collectif",
+           "autre"
+          ],
+          "description": "Pour les contrôles de l'arrêté du 23 février 2018 modifié, art. 10.1 ; autre : non résidentiel, hors domaine."
+         },
+         "materiau": {
+          "type": "string",
+          "enum": [
+           "cuivre",
+           "acier",
+           "acier_mince",
+           "pe"
+          ],
+          "description": "Matériau par défaut des tronçons (tableau A.2) : cuivre (Cuivre NF EN 1057), acier (Acier NF EN 10255 série moyenne), acier_mince (Acier NF EN 10216-1 ou NF EN 10217-1), pe (Polyéthylène NF EN 1555-2, enterré seulement)."
+         },
+         "singulieres": {
+          "type": "string",
+          "enum": [
+           "forfait",
+           "tableau",
+           "gpl1m"
+          ],
+          "description": "forfait : longueur majorée de parametres.forfait % (§ A.6.2) ; tableau : accessoires de chaque tronçon en longueurs équivalentes (tableau A.20) ; gpl1m : 1 m par coude ou robinet (§ A.4.1.2)."
+         },
+         "forfait": {
+          "type": "number",
+          "default": 20,
+          "description": "Majoration forfaitaire des longueurs, en % (20 % au § A.6.2)."
+         },
+         "propaneRaccordable": {
+          "type": "boolean",
+          "default": false,
+          "description": "Propane susceptible d'être raccordé plus tard au réseau de gaz naturel : à calculer en gaz H (§ A.4.1, note 2), signalé en alerte."
+         },
+         "etages": {
+          "type": "array",
+          "description": "Niveaux du bas vers le haut, pour le dessin seulement (la hauteur n'entre pas dans le calcul) ; l'indice sert de champ etage aux nœuds.",
+          "items": {
+           "type": "object",
+           "required": [
+            "nom"
+           ],
+           "properties": {
+            "nom": {
+             "type": "string"
+            },
+            "altitude": {
+             "type": "number"
+            }
+           }
+          }
+         }
+        }
+       },
+       "noeuds": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "id",
+          "type"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "source",
+            "noeud",
+            "detente",
+            "appareil"
+           ],
+           "description": "source : compteur, poste de livraison ou citerne ; noeud : dérivation ; detente : poste de détente ; appareil : appareil à gaz, toujours en bout de ligne."
+          },
+          "etage": {
+           "type": "integer",
+           "minimum": 0,
+           "default": 0,
+           "description": "Indice du niveau dans parametres.etages."
+          },
+          "pression": {
+           "type": "number",
+           "description": "Source : pression à l'origine propre à ce point, en mbar (sinon parametres.pression). Detente : pression aval, en mbar."
+          },
+          "dpAdm": {
+           "type": "number",
+           "description": "Source ou detente : perte de charge admise dans la zone qui part de ce point, en mbar (source : sinon parametres.dpAdm ; detente : 1 mbar par défaut)."
+          },
+          "qnPoste": {
+           "type": "number",
+           "description": "Source, en chaufferie : débit nominal du poste de livraison en m³/h, pour la capacité tampon (tableaux A.12 et A.16)."
+          },
+          "lNourrice": {
+           "type": "number",
+           "default": 1,
+           "description": "Source, en chaufferie : longueur de la nourrice qui compléterait la capacité tampon, en m."
+          },
+          "categorie": {
+           "type": "string",
+           "enum": [
+            "cuisson",
+            "chauffe_eau",
+            "chauffe_bains_17",
+            "chauffe_bains_23",
+            "chauffe_bains_28",
+            "accu_normal",
+            "accu_rapide",
+            "chauffage",
+            "fabricant"
+           ],
+           "description": "Appareil : cuisson (Cuisson, 9 kW) ; chauffe_eau (Chauffe-eau 8,72 kW, 12 kW) ; chauffe_bains_17 (Chauffe-bains 17 kW, 23 kW) ; chauffe_bains_23 (Chauffe-bains 23 kW, 30 kW) ; chauffe_bains_28 (Chauffe-bains 28 kW, 37 kW) ; accu_normal (Accumulateur, chauffe normale, 2 kW) ; accu_rapide (Accumulateur, chauffe rapide, 6 kW) ; chauffage (Chauffage (selon la puissance nominale), 1,3 kW par kW de puissance nominale) ; fabricant (Débit calorifique du fabricant (PCS), donner debit). Forfaits du tableau A.9."
+          },
+          "puissance": {
+           "type": "number",
+           "description": "Appareil de catégorie chauffage : puissance nominale en kW."
+          },
+          "debit": {
+           "type": "number",
+           "description": "Appareil de catégorie fabricant : débit calorifique rapporté au PCS, en kW (donnée du fabricant)."
+          },
+          "nombre": {
+           "type": "integer",
+           "minimum": 1,
+           "default": 1,
+           "description": "Appareil : nombre d'appareils identiques desservis depuis ce point."
+          },
+          "simultane": {
+           "type": "boolean",
+           "default": true,
+           "description": "Appareil, hors logement : fonctionne en même temps que les autres (§ A.5.1.2) ; false pour un appareil de secours."
+          },
+          "x": {
+           "type": "number"
+          },
+          "y": {
+           "type": "number"
+          }
+         }
+        }
+       },
+       "troncons": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "de",
+          "vers",
+          "longueur"
+         ],
+         "properties": {
+          "id": {
+           "type": "string",
+           "description": "Identifiant ; T1, T2... par défaut."
+          },
+          "de": {
+           "type": "string",
+           "description": "Nœud amont (côté alimentation)."
+          },
+          "vers": {
+           "type": "string",
+           "description": "Nœud aval."
+          },
+          "longueur": {
+           "type": "number",
+           "minimum": 0,
+           "description": "Longueur réelle en m."
+          },
+          "materiau": {
+           "type": "string",
+           "enum": [
+            "cuivre",
+            "acier",
+            "acier_mince",
+            "pe"
+           ],
+           "description": "Matériau propre au tronçon (sinon parametres.materiau)."
+          },
+          "pose": {
+           "type": "string",
+           "enum": [
+            "interieur",
+            "exterieur",
+            "enterre"
+           ],
+           "default": "interieur",
+           "description": "Le polyéthylène n'est admis qu'enterré (arrêté du 23 février 2018 modifié, art. 10.1.2)."
+          },
+          "tube": {
+           "type": "string",
+           "description": "Tube imposé, par son identifiant \"diamètre extérieur x épaisseur\" en mm du catalogue du matériau (gaz_catalogue), par exemple \"22x1\" en cuivre ; absent : le plus petit tube qui tient la perte admise."
+          },
+          "accessoires": {
+           "type": "object",
+           "description": "Avec singulieres = tableau ou gpl1m : nombre de chaque accessoire sur le tronçon.",
+           "properties": {
+            "coude45": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 45° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "coude90": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 90° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "coude180": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Coude 180° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "te": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Té à 90° : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "elargissement": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Élargissement profilé : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "retrecissement": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Rétrécissement profilé : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "prise": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Prise de branchement direct : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre)"
+            },
+            "robinetClapet": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Robinet à clapet : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            },
+            "robinetPapillon": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Robinet papillon : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            },
+            "vanne": {
+             "type": "integer",
+             "minimum": 0,
+             "description": "Vanne à passage direct : nombre sur le tronçon (longueur équivalente du tableau A.20 selon le calibre ; 1 m en GPL)"
+            }
+           },
+           "additionalProperties": false
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_restaurer",
+   "title": "Restaurer le réseau d'avant",
+   "description": "Remet dans la page le réseau qu'avait remplacé le dernier gaz_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "gaz_note",
+   "title": "Note de calcul",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, hypothèses et méthode, appareils, synoptique, débits et compteur, tronçons, chemin le plus défavorisé, pressions aux appareils, capacité tampon, conclusion) pour le réseau de la page, à imprimer en PDF depuis le navigateur. Option affaire : champs de la page de garde (projet, lieu, phase, numero, reference, date, indice, moa, moaAdresse, archi, archiAdresse, etabli, verifie). L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre (ils restent enregistrés dans la page)."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : la note s'ouvre dans un nouvel onglet (enregistrée en fichier si le navigateur bloque la fenêtre) ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre, nom de fichier et sommaire seulement."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

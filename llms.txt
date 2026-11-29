@@ -1,0 +1,52 @@
+# Calculette Gaz (outils B27)
+
+> Conduites de gaz en aval du compteur, du poste de livraison ou du détendeur, jusqu'aux appareils, selon le NF DTU 61.1 P7 (décembre 2008), annexe A : débits, calibres, pertes de charge de Reynouard, pressions aux appareils, compteur, capacité tampon des chaufferies, limites de l'arrêté du 23 février 2018 modifié. Un agent peut calculer, contrôler la conformité et produire la note de calcul : mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Rien n'est envoyé à un serveur : le calcul tourne dans le navigateur ou dans Node.
+
+## Trois façons de piloter
+
+1. Agent qui pilote un navigateur : ouvrir `index.html`, puis en JavaScript `B27.outils()` pour la liste et `await B27.appeler(nom, entree)` pour lancer un outil. Raccourcis : `B27.exemple()`, `B27.calculer(reseau)`, `B27.charger(reseau)`, `B27.lire()`, `B27.restaurer()`, `B27.note({ sortie: "ouvrir" })`. Dans un navigateur qui propose WebMCP, les mêmes outils sont déclarés par `document.modelContext.registerTool`.
+2. Agent qui exécute du code : mettre `src/api_ia.js` et `src/dtu611.js` dans un même dossier, puis `node -e "const IA = require('./api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`. Fonctions : `IA.catalogue()`, `IA.exemple()`, `IA.calculer(reseau)`, qui rend `{ reseau, resultat, resume }` : le réseau complété, le résultat brut du moteur et le résumé, seul à lire.
+3. Serveur MCP local (transport stdio, MCP 2026-07-28 et 2025-11-25) : `claude mcp add calculette-gaz -- node <dossier de la calculette>/src/mcp_serveur.js`.
+
+## Outils
+
+- `gaz_catalogue` : cas d'installation et leurs paramètres, gaz (densité fictive, PCS, plage des appareils), appareils du tableau A.9, tubes du tableau A.2 par matériau, accessoires du tableau A.20.
+- `gaz_exemple` : la maison des figures A.19 et A.20 du DTU, au bon format, à recopier.
+- `gaz_calculer { reseau }` : débits, tubes, pertes de charge, pressions aux appareils, compteur, capacité tampon, alertes.
+- Dans la page seulement : `gaz_lire`, `gaz_charger { reseau }`, `gaz_restaurer`, `gaz_note { affaire, sortie }`.
+
+Chaque calcul rend un résumé : `conforme`, `verdict`, valeurs en unités explicites (`q_kw`, `q_m3n_h`, `di_mm`, `dp_mbar`, `p_entree_mbar`...), `point_critique` (l'appareil le plus proche de sa perte admise), `alertes` qui citent le paragraphe du texte, `hypotheses`, `erreurs` et `completions` (valeurs prises du cas ou par défaut).
+
+## Format des réseaux
+
+Le schéma JSON complet de chaque champ est dans `b27-outil.json` (outil `gaz_calculer`).
+
+- Réseau ramifié : `noeuds` (`id`, `type` : `source`, `noeud`, `detente` ou `appareil`) et `troncons` (`de` côté alimentation, `vers`, `longueur` réelle en m). Les coordonnées `x`, `y` sont facultatives.
+- `parametres.cas` choisit le cas d'installation (`logement_limite`, `collectif_gaine`, `chaufferie_300`, `gpl_propane_bp`...), qui fixe le gaz, la pression à l'origine en mbar, la perte de charge admise en mbar, l'usage, le bâtiment, les singularités et le matériau. Toute valeur donnée dans `parametres` remplace celle du cas.
+- Appareils : `categorie` du tableau A.9 (`cuisson`, `chauffe_eau`, `chauffe_bains_23`...), `chauffage` avec `puissance` nominale en kW (débit 1,3 fois la puissance), `fabricant` avec `debit` calorifique en kW rapporté au PCS. Un appareil termine toujours sa branche. Hors logement, `simultane: false` retire un appareil de secours des débits des tronçons communs.
+- Postes de détente : `type: "detente"` avec `pression` aval et `dpAdm` en mbar ; ils ouvrent une nouvelle zone de pression.
+- Tronçons : `materiau` (`cuivre`, `acier`, `acier_mince`, `pe`), `pose` (`interieur`, `exterieur`, `enterre` ; le polyéthylène n'est admis qu'enterré), `tube` imposé par son identifiant du catalogue (`"22x1"`), `accessoires` comptés quand `parametres.singulieres` vaut `tableau` ou `gpl1m`.
+- `parametres.etages` sert au dessin seulement : la hauteur n'entre pas dans le calcul.
+
+## Déroulé type
+
+1. Lire `gaz_catalogue` et `gaz_exemple`.
+2. Choisir le cas d'installation, puis décrire le réseau : point d'alimentation (`source`), dérivations (`noeud`), détendeurs (`detente`), appareils (`appareil`), tronçons (`de`, `vers`, `longueur` en m).
+3. `gaz_calculer`, corriger les erreurs, rapporter le verdict, les alertes et les completions à l'utilisateur.
+4. Note de calcul : dans la page, `gaz_charger` puis `gaz_note`. L'indice de la note ne change qu'à une nouvelle diffusion.
+
+## Règles pour l'agent
+
+- Ne jamais rendre un débit ou un diamètre sans le verdict, les alertes et les valeurs prises par défaut.
+- Les hypothèses (cas d'installation, pression et PCS du distributeur, perte admise, singularités, simultanéité) sont des choix de l'ingénieur : les lui faire confirmer.
+- `charger` remplace le réseau saisi par l'utilisateur dans la page ; `restaurer` le remet.
+
+## Documents
+
+- [Description des outils](b27-outil.json): noms, rôles et schémas JSON des entrées, page, moteurs, serveur MCP
+- [Calculette](index.html): saisie sur synoptique, résultats et note de calcul
+- [Module des outils](src/api_ia.js): schémas, calcul et résumé, page et Node
+- [Moteur NF DTU 61.1 P7](src/dtu611.js): valeurs relevées dans le texte, source rappelée sur chacune
+- [Serveur MCP](src/mcp_serveur.js): stdio, sans dépendance
