@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-13 (pilotage par une IA mis en commun)
+- Marius demande de brancher cette calculette sur la partie commune du pilotage par une IA, comme les six autres calculettes qui l'emploient depuis le 2026-11-29 (on attendait que le travail en cours sur ses fichiers soit commité).
+- `src/pilotage_ia.js` : copie identique de `_modele/_outils/pilotage-ia/pilotage_ia.js` (version du jour, dont le serveur MCP attend un outil asynchrone), chargée par la page avant `src/api_ia.js` et par Node. `src/api_ia.js` n'appelle plus que `actionsPage` et `brancherPage` de la partie commune ; ce qui dépend du calcul n'a pas changé. Message propre gardé : celui de la note impossible quand le calcul s'arrête sur une erreur de saisie.
+- `src/mcp_serveur.js` tient en quelques lignes (mêmes instructions), les tests prennent le client MCP commun et un test de plus compare la copie à la copie maîtresse ; `b27-outil.json` régénéré et `llms.txt` citent `src/pilotage_ia.js`. 12 tests du pilotage passés, ainsi que test_dtu611.js.
+- Vérifié dans Edge sans fenêtre (page ouverte depuis le disque) : aucune erreur dans la console, `window.B27` complet, exemple chargé, lu, note produite, réseau ou projet d'avant restauré.
+
 ## 2026-11-30 (hors habitation, effet de la hauteur, note imprimée)
 - Demande de Marius : lever les deux réserves laissées le 2026-11-29 (textes hors habitation non lus, mise en page de la note imprimée non contrôlée).
 - Textes téléchargés et rangés dans la bibliothèque : NF EN 1775 (octobre 2007), chapitre GZ du règlement ERP (arrêté du 23 février 2025), articles PE du règlement ERP (5e catégorie, arrêté du 1er décembre 2025), guide CNPG IG ERP édition 1 (janvier 2026), ce dernier sur le site du CNPG par le formulaire, rempli avec l'accord de Marius. Le guide IG pour l'habitation n'a pas été lu : il ne sert pas au calcul des sections.

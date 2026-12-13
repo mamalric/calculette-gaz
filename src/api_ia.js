@@ -4,15 +4,18 @@
    un agent (valeurs du cas d'installation et valeurs par défaut, listées), lance le moteur et rend
    un résumé fait pour être lu par un agent : conformité, valeurs clés en unités explicites,
    alertes qui citent le texte de référence, hypothèses.
-   Aucune dépendance, aucun accès au DOM hors de brancherPage : le même fichier sert à la page
-   (window.B27_IA, que gaz.js expose en window.B27 et en outils WebMCP), au serveur MCP
-   (src/mcp_serveur.js), à la description publiée (b27-outil.json) et aux tests (Node). */
+   Sans dépendance ni accès au DOM : le même fichier sert à la page (window.B27_IA, que gaz.js
+   expose en window.B27 et en outils WebMCP), au serveur MCP (src/mcp_serveur.js), à la
+   description publiée (b27-outil.json) et aux tests (Node). Actions de la page, window.B27,
+   WebMCP et boucle du serveur MCP : partie commune des outils B27 (src/pilotage_ia.js, chargée
+   avant ce fichier). */
 (function (racine) {
   "use strict";
   const enNode = typeof module !== "undefined" && module.exports;
   const D = (racine && racine.DTU611) || (enNode ? require("./dtu611.js") : null);
+  const C = (racine && racine.PILOTAGE_IA) || (enNode ? require("./pilotage_ia.js") : null);   // partie commune du pilotage par une IA
 
-  const CONVENTION = "b27-outil 1";
+  const CONVENTION = C.CONVENTION;
   const OUTIL = {
     id: "calculette-gaz",
     nom: "Calculette Gaz",
@@ -318,8 +321,7 @@
     ];
   }
 
-  // Forme publiée (b27-outil.json, tools/list) : sans la fonction executer.
-  const publie = o => ({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema, lieu: o.lieu, annotations: { readOnlyHint: o.lecture, ...(o.lecture ? {} : { destructiveHint: false }), idempotentHint: true, openWorldHint: false } });
+  const publie = C.publie;   // forme publiée (b27-outil.json, tools/list), sans executer
 
   function description() {
     return {
@@ -327,6 +329,7 @@
       pages: [{ url: OUTIL.url + "index.html", titre: "Dimensionnement des conduites de gaz", api: "window.B27", webmcp: true }],
       moteurs: [
         { fichier: "src/api_ia.js", global: "B27_IA", node: "require('./src/api_ia.js')", role: "outils, schémas, calcul et résumé" },
+        { fichier: "src/pilotage_ia.js", global: "PILOTAGE_IA", node: "require('./src/pilotage_ia.js')", role: "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)" },
         { fichier: "src/dtu611.js", global: "DTU611", node: "require('./src/dtu611.js')", role: "moteur NF DTU 61.1 P7, annexe A" }
       ],
       mcp: { transport: "stdio", commande: "node src/mcp_serveur.js", versions: ["2026-07-28", "2025-11-25"] },
@@ -334,94 +337,26 @@
     };
   }
 
-  /* ------------------------------------------------------------------ actions de la page
-     À partir de ce que la page fournit : reseau(), resultat(), installer(r, disposer) qui remplace
-     le réseau affiché (et le dispose) et rend le nombre de coudes ajoutés, pret(), affaire(champs),
-     note() qui rend la NoteB27, cle (stockage local), versionTrace. */
-  function actionsPage(page) {
-    const AVANT = page.cle + "_avant_ia";
-    const courant = c => { const res = page.resultat(); return res ? resumer(page.reseau(), res, c || { erreurs: [], ajouts: [] }) : null; };
-    const sansXY = r => r.noeuds.some(n => n.x == null || n.y == null || !isFinite(Number(n.x)) || !isFinite(Number(n.y)));
-    const garder = () => { try { localStorage.setItem(AVANT, JSON.stringify(page.reseau())); } catch (e) { /* stockage indisponible */ } };
-    return {
-      lire: () => ({ reseau: copie(page.reseau()), resume: courant() }),
-      charger: ({ reseau } = {}) => {
-        if (!reseau || typeof reseau !== "object") return { ok: false, erreurs: ["reseau manquant."] };
-        const c = completer(reseau);
-        if (c.erreurs.length) return { ok: false, erreurs: c.erreurs, completions: c.ajouts };
-        const r = c.reseau, disposer = sansXY(r);
-        if (!disposer && r.trace == null) r.trace = page.versionTrace;
-        garder();
-        const coudes = page.installer(r, disposer) || 0;
-        return { ok: true, ...(disposer ? { disposition: "automatique" } : {}),
-          ...(coudes ? { coudes_ajoutes: coudes, remarque: `${coudes} coude${coudes > 1 ? "s" : ""} ajouté${coudes > 1 ? "s" : ""} au tracé : tronçon${coudes > 1 ? "s" : ""} de longueur nulle, sans effet sur le calcul.` } : {}),
-          resume: courant(c) };
-      },
-      restaurer: () => {
-        let r = null;
-        try { r = JSON.parse(localStorage.getItem(AVANT) || "null"); } catch (e) { r = null; }
-        if (!r || !Array.isArray(r.noeuds)) return { ok: false, erreurs: ["Aucun réseau à restaurer."] };
-        garder();   // le réseau remplacé devient à son tour récupérable
-        page.installer(r, false);
-        return { ok: true, resume: courant() };
-      },
-      note: (o = {}) => {
-        if (!page.pret()) {
-          const res = page.resultat();
-          return { ok: false, erreurs: res && res.erreurs.length ? ["Le calcul s'arrête sur une erreur de saisie, à corriger avant la note.", ...res.erreurs] : ["Rien à mettre dans la note : chargez d'abord un réseau relié au point d'alimentation."] };
-        }
-        if (o.affaire && typeof o.affaire === "object") page.affaire(o.affaire);
-        const n = page.note(), html = n.html(), sortie = o.sortie || "ouvrir";
-        const fichier = ((n.numero ? "NDC " + n.numero + " - " : "") + n.titre + " - IND " + ((n.a && n.a.indice) || "0") + ".html").replace(/[\\/:*?"<>|]+/g, "_");
-        if (sortie === "ouvrir") n.ouvrir();
-        else if (sortie === "telecharger") {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob([html], { type: "text/html" })); a.download = fichier;
-          a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        }
-        return { ok: true, sortie, titre: n.titre, fichier, octets: html.length, sommaire: (n.toc || []).map(t => t[2]), ...(sortie === "html" ? { html } : {}) };
-      }
-    };
-  }
-
   /* ------------------------------------------------------------------ dans la page
-     Pose window.B27 (même interface sur toutes les calculettes B27) et déclare les outils en
-     WebMCP quand le navigateur le propose (document.modelContext, ou navigator.modelContext des
-     premières versions de Chrome et Edge). page : ce que fournit la page (voir actionsPage). */
+     Actions de la page (lire, charger, restaurer, note), window.B27 et WebMCP : partie commune
+     (src/pilotage_ia.js). La page fournit reseau(), resultat(), installer(r, disposer), pret(),
+     affaire(champs), note(), cle et versionTrace. */
+  function actionsPage(page) {
+    return C.actionsPage({ page, completer, resumer, cle: "reseau",
+      messages: {
+        noteVide: p => {
+          const res = p.resultat();
+          return res && res.erreurs.length ? ["Le calcul s'arrête sur une erreur de saisie, à corriger avant la note.", ...res.erreurs] : ["Rien à mettre dans la note : chargez d'abord un réseau relié au point d'alimentation."];
+        }
+      } });
+  }
   function brancherPage(page) {
-    const actions = actionsPage(page);
-    const liste = [...outils(), ...outilsPage().map(o => ({ ...o, executer: actions[o.name.slice(P.length)] }))];
-    const parNom = Object.fromEntries(liste.map(o => [o.name, o]));
-    const appeler = async (nom, entree) => {
-      const o = parNom[nom];
-      if (!o) throw new Error(`Outil ${nom} inconnu ici. Outils de la page : ${liste.map(x => x.name).join(", ")}.`);
-      return o.executer(entree || {});
-    };
-    racine.B27 = {
-      convention: CONVENTION, outil: OUTIL,
+    return C.brancherPage({
+      outil: OUTIL, prefixe: P, cle: "reseau", decrire: description,
+      outils: outils(), outilsPage: outilsPage(), actions: actionsPage(page),
       aide: `Calculette gaz pilotable : B27.outils() liste les outils, B27.appeler(nom, entree) en lance un ; raccourcis B27.exemple(), B27.calculer(reseau), B27.charger(reseau), B27.lire(), B27.restaurer(), B27.note(). Description complète : B27.decrire() ou b27-outil.json à la racine du site.`,
-      decrire: description,
-      outils: () => liste.map(publie),
-      appeler,
-      catalogue,
-      exemple,
-      calculer: reseau => calculer(reseau).resume,
-      lire: () => actions.lire({}),
-      charger: reseau => actions.charger({ reseau }),
-      restaurer: () => actions.restaurer({}),
-      note: options => actions.note(options || {})
-    };
-    const mc = (typeof document !== "undefined" && document.modelContext) || (typeof navigator !== "undefined" && navigator.modelContext);
-    let declares = 0;
-    if (mc && typeof mc.registerTool === "function") for (const o of liste) {
-      try {
-        mc.registerTool({ name: o.name, title: o.title, description: o.description, inputSchema: o.inputSchema,
-          annotations: { readOnlyHint: o.lecture }, execute: async entree => appeler(o.name, entree) });
-        declares++;
-      } catch (e) { /* outil déjà déclaré, ou interface différente : window.B27 reste disponible */ }
-    }
-    racine.B27.webmcp = declares;
-    return racine.B27;
+      raccourcis: { catalogue, exemple, calculer: reseau => calculer(reseau).resume }
+    });
   }
 
   const API = { CONVENTION, OUTIL, schema, completer, resumer, calculer, exemple, catalogue, outils, outilsPage, publie, description, actionsPage, brancherPage };

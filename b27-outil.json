@@ -22,6 +22,12 @@
    "role": "outils, schémas, calcul et résumé"
   },
   {
+   "fichier": "src/pilotage_ia.js",
+   "global": "PILOTAGE_IA",
+   "node": "require('./src/pilotage_ia.js')",
+   "role": "partie commune du pilotage par une IA des outils B27 (window.B27, WebMCP, serveur MCP)"
+  },
+  {
    "fichier": "src/dtu611.js",
    "global": "DTU611",
    "node": "require('./src/dtu611.js')",
