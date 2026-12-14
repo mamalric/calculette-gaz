@@ -1,0 +1,10 @@
+/* Règles propres à cet outil, sorties de sa copie de la charte le 2026-12-14. */
+/* ---- Calculette Gaz (copie locale de la feuille de style) ---- */
+/* Poste de détente : carré lettré comme le point d'alimentation, mais clair, pour ne pas le confondre avec lui */
+#synoptique .noeud.type-detente .forme{fill:var(--papier);stroke:var(--primaire-encre);stroke-width:2}
+#synoptique .noeud.type-detente .lettre{fill:var(--primaire-encre)}
+/* Accessoires d'un tronçon : petite grille de compteurs */
+.acc-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin-top:4px}
+.acc-ligne{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.acc-ligne input{width:58px}
+.app-carte .app-ico svg{color:var(--froid)}
