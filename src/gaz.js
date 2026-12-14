@@ -739,6 +739,8 @@
 
   const APROPOS = {
     versions: [
+      { v: "v3", date: "2026-12-14", titre: "Boutons en icônes",
+        texte: "En haut de la page, Ouvrir, Enregistrer, Synthèse et Note de calcul ne montrent plus que leur icône (le nom s'affiche au survol), le pilotage par une IA a sa propre icône, dont la couleur et la pastille disent l'état, et les boutons ne tournent plus au survol." },
       { v: "v2", date: "2026-11-30", titre: "Hors habitation et effet de la hauteur",
         texte: "Bâtiments ERP et petits ERP de 5e catégorie : contrôles du règlement ERP (GZ 5 § 4, PE 10 B) et du guide CNPG IG ERP (coupure automatique au-delà de 400 mbar, polyéthylène, cuivre, diamètres admis à l'intérieur) ; méthode du DTU appliquée par extension, prise en application de la NF EN 1775. Effet de la hauteur sur la pression contrôlé appareil par appareil (NF EN 1775, § 4.5.4), avec l'altitude des niveaux. Note : textes de référence selon le bâtiment, légende des tableaux gardée avec son tableau à l'impression." },
       { v: "v1", date: "2026-11-29", titre: "Première version",
