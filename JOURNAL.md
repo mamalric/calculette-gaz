@@ -2,6 +2,12 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-14 (partie commune du pilotage par une IA)
+
+- Correction : le serveur MCP annonçait `cacheScope` "global", valeur que Claude Code refuse, et aucun outil ne se chargeait. Passé à "public".
+- La copie commune `src/pilotage_ia.js` porte aussi le pilotage de la page ouverte, construit pour les Gaines de ventilation ; il reste inactif ici (ni bouton ni connexion).
+- Tests passés ; commité et mis en ligne à la demande de Marius.
+
 ## 2026-12-13 (pilotage par une IA mis en commun)
 - Marius demande de brancher cette calculette sur la partie commune du pilotage par une IA, comme les six autres calculettes qui l'emploient depuis le 2026-11-29 (on attendait que le travail en cours sur ses fichiers soit commité).
 - `src/pilotage_ia.js` : copie identique de `_modele/_outils/pilotage-ia/pilotage_ia.js` (version du jour, dont le serveur MCP attend un outil asynchrone), chargée par la page avant `src/api_ia.js` et par Node. `src/api_ia.js` n'appelle plus que `actionsPage` et `brancherPage` de la partie commune ; ce qui dépend du calcul n'a pas changé. Message propre gardé : celui de la note impossible quand le calcul s'arrête sur une erreur de saisie.

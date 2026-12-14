@@ -5,7 +5,7 @@ type: application
 statut: actif
 pitch: Dimensionnement des conduites de gaz après compteur : débits, calibres, pertes de charge et pression aux appareils.
 cree: 2026-11-29
-maj: 2026-11-30
+maj: 2026-12-14
 tags: [gaz, cvc, plomberie, calculette, dtu-61.1]
 stack: HTML + CSS + JS vanilla, une seule page, sans build (comme la Calculette Eau froide)
 lancer: double-clic sur start.bat (serveur local, port 8772) ou ouvrir index.html
